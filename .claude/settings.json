@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.agents/hooks/post-diff-check.mjs\"",
+            "timeout": 90,
+            "statusMessage": "작업 트리 검사 중"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,77 @@
+openapi: 3.1.0
+info:
+  title: API 계약
+  version: 0.1.0
+  description: |
+    프런트엔드와 백엔드가 공유하는 계약이다. 경로는 브라우저가 호출하는 /api/... 로 적고,
+    백엔드는 /api를 뗀 경로로 받는다. 기능 설계(_workspace/features/<slug>/API.openapi.yaml)에서
+    승인된 엔드포인트를 이 파일에 병합한다. 아래 /api/posts는 형식 예시다.
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: API 서버 상태 확인. API 서버에 직접 요청한다.
+      responses:
+        '200':
+          description: 정상
+  /api/posts:
+    get:
+      operationId: listPublicPosts
+      summary: 공개 게시글 목록
+      responses:
+        '200':
+          description: 공개 게시글 카드 목록. 없으면 빈 배열이다.
+          headers:
+            Cache-Control:
+              schema: { type: string, const: no-store }
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PostCard' }
+        '500':
+          $ref: '#/components/responses/InternalError'
+components:
+  schemas:
+    PostCard:
+      type: object
+      additionalProperties: false
+      required: [id, title, summary, image]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        summary: { type: string }
+        image: { type: string }
+    ApiError:
+      type: object
+      additionalProperties: false
+      required: [code, requestId]
+      properties:
+        code:
+          type: string
+          description: 화면 동작을 정하는 공개 오류 코드
+          examples: [BAD_REQUEST, AUTH_REQUIRED, FORBIDDEN, NOT_FOUND, INTERNAL_ERROR]
+        requestId:
+          type: string
+          description: 서버 로그에서 요청을 찾는 식별자
+  responses:
+    BadRequest:
+      description: 입력 오류
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    AuthRequired:
+      description: 로그인 필요
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    NotFound:
+      description: 대상이 없거나 접근할 수 없음
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    InternalError:
+      description: 예상하지 못한 서버 오류
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }

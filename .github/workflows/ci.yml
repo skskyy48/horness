@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  harness:
+    name: Harness sync & traceability
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check generated agent definitions
+        run: node .agents/scripts/sync-agents.mjs --check
+      - name: Check requirement → test traceability
+        run: node .agents/scripts/check-traceability.mjs
+
+
+  # frontend·backend job은 코드가 생기면 추가한다.
+  # 예: pnpm lint / typecheck / test:unit / build / test:e2e, ./gradlew test
