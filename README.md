@@ -63,7 +63,7 @@
 │   └── hooks/                작업을 마무리할 때 도는 검사
 ├── .codex/agents/            Codex가 읽는 역할 정의 (원본에서 자동 생성)
 ├── .claude/                  Claude Code 설정
-├── .github/workflows/ci.yml  하네스 검사를 돌리는 CI
+├── .github/                  하네스 검사를 돌리는 CI, 완료 점검을 담은 PR 템플릿
 └── examples/game-detail/     실제 진행 기록
 ```
 
