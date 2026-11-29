@@ -27,7 +27,7 @@ developer_instructions = '''
 | `requirements.json` | Phase 0, 승인 전 | 항목, `ac_ids`, `test_steps`(설계에서 확정한 결정 포함), `Passes` |
 | `DESIGN_REVIEW.md` | Phase 1 | 현재 상태(`PENDING`·`APPROVED`·`HUMAN_REVIEW_REQUIRED`), 회차별 의견·담당자·통과 조건, 승인 파일의 경로·SHA-256 |
 | `BOUNDARY_REVIEW.md` | Phase 2~3 | 회차별 판정·리비전, `redo_count`, `## TDD 기록` 표, `MANUAL`의 미해결 근거 |
-| `INTEGRATION_REPORT.md` | Phase 4 | 리비전, 구현 범위, 요구사항별 `통과`·`일부 확인`·`실패`·`미실행` 표, 환경과 명령, 미해결 근거 |
+| `INTEGRATION_REPORT.md` | Phase 4 | 리비전, 구현 범위, 코드 리뷰 `review_id`·최종 판정·후속 과제, 요구사항별 `통과`·`일부 확인`·`실패`·`미실행` 표, 환경과 명령, 미해결 근거 |
 
 Phase 4에서는 `통과` 항목만 `Passes=true`로 바꾸고 `node .agents/scripts/check-traceability.mjs`를 실행한다.
 
@@ -36,7 +36,7 @@ Phase 4에서는 `통과` 항목만 `Passes=true`로 바꾸고 `node .agents/scr
 - Phase 0은 다른 역할을 호출하지 않고 리더에게 `TaskResult`를 반환한다.
 - Phase 1~3에서 `assignment`를 보내고 상태·`design_ready`·차단만 받는다. 기술 협의와 구현팀의 메시지는 중계하지 않는다. `CHANGES_REQUESTED`이면 `design_review`로 주석 위치와 통과 조건을 보낸다.
 - 런타임이 하위 역할 생성을 허용하지 않으면 배정 내용을 리더에게 반환하고, 리더가 그 호출만 수행한다.
-- Phase 4에서는 `test-suite` 한 명에게 요구사항 경로, 후보 리비전과 경계 판정을 넘기고 결과를 직접 받는다.
+- Phase 4에서는 리더가 실행한 `code-review`의 최종 판정을 받는다. `수정 필요`이면 확정 발견을 담당 구현자에게 `FIX`로 배정한 뒤 재리뷰를 기다린다. 이어서 `test-suite` 한 명에게 요구사항 경로, 후보 리비전과 경계·리뷰 판정을 넘기고 결과를 직접 받는다.
 
 ## 에러 핸들링
 

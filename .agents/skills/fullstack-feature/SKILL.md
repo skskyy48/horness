@@ -73,9 +73,14 @@ PM은 설계 팀을 해체하고 같은 `contract_rev`로 `backend-impl`, `front
 
 PM은 `BOUNDARY_REVIEW.md`에 회차·판정·리비전과 `redo_count`를 기록한다. `redo_count`는 Phase 1 재승인과 구현 재생성을 마칠 때마다 1씩 오르고 리비전이 바뀌어도 유지된다. `MANUAL`이면 Phase 4로 넘기되 경계를 미해결로 보고하고, `Passes`와 설계 승인 기록은 바꾸지 않는다. 한도는 [반복 한도](../../PROTOCOL.md#반복-한도)를 따른다.
 
-## Phase 4. 통합과 테스트
+## Phase 4. 코드 리뷰, 통합과 테스트
 
-1. PM은 Phase 3 판정과 후보 리비전을 확인하고 `test-suite`를 단일 서브에이전트로 호출한다.
-2. `test-suite`는 항목마다 `[ID]` 태그가 붙은 단위·API·E2E 테스트를 찾아 `test_steps`와 대조하고 같은 후보에서 실행한다. 요구사항 ID별 통과·실패·미실행, 환경, 명령, 근거와 목 사용 여부를 반환한다.
-3. PM은 `INTEGRATION_REPORT.md`에 승인 계약·구현 리비전, 구현 범위, Phase 3 판정, 요구사항별 결과와 남은 문제를 쓴다. 요구사항별 결과는 `| \`<ID>\` | 통과·일부 확인·실패·미실행 | 근거 |` 표다. `MANUAL`은 근거와 함께 첨부하고 해당 경계를 미해결로 표시한다.
-4. PM은 `통과` 항목만 `Passes=true`로 바꾸고 `node .agents/scripts/check-traceability.mjs`를 실행한다. 실패하면 원인을 보고서에 남기고 `partial`로 반환한다.
+1. **코드 리뷰** — 리더는 Phase 3 판정을 받은 후보에 [`code-review`](../code-review/SKILL.md)를 실행한다. 기준은 구현을 시작하기 전 커밋, head는 후보의 `implementation_rev`다. 리뷰어는 해당 모듈 `AGENTS.md`의 구현 규칙(가독성과 재사용 포함)을 기준으로 보고, 수정안은 요청하지 않는다. 판정은 [리뷰 최종 판정](../../PROTOCOL.md#판정)에 따라 처리한다.
+   - **승인** — 테스트로 넘어간다.
+   - **수정 권장** — 막지 않는다. 확정 발견을 `INTEGRATION_REPORT.md`의 후속 과제로 남긴다.
+   - **수정 필요** — PM이 `high`·`critical` 확정 발견을 담당 구현자에게 `FIX`로 배정한다. 동작을 바꾸는 수정은 레드부터, 구조만 바꾸는 수정은 기존 테스트 재실행으로 근거를 남긴다. API·화면 동작이 바뀐 경계는 `boundary-verifier`가 다시 확인하고, 리뷰는 이전 `review_id`와 발견 ID를 연결해 다시 받는다. 같은 발견의 `FIX`는 [반복 한도](../../PROTOCOL.md#반복-한도)를 따르고, 한도에 도달하면 미해결 발견을 보고서에 남기고 사람이 결정한다.
+   - **검토 미완료** — 마치지 못한 범위를 보고서에 남긴다.
+2. PM은 Phase 3 판정, 리뷰 판정과 후보 리비전을 확인하고 `test-suite`를 단일 서브에이전트로 호출한다.
+3. `test-suite`는 항목마다 `[ID]` 태그가 붙은 단위·API·E2E 테스트를 찾아 `test_steps`와 대조하고 같은 후보에서 실행한다. 요구사항 ID별 통과·실패·미실행, 환경, 명령, 근거와 목 사용 여부를 반환한다.
+4. PM은 `INTEGRATION_REPORT.md`에 승인 계약·구현 리비전, 구현 범위, Phase 3 판정, 코드 리뷰의 `review_id`·최종 판정·후속 과제, 요구사항별 결과와 남은 문제를 쓴다. 요구사항별 결과는 `| \`<ID>\` | 통과·일부 확인·실패·미실행 | 근거 |` 표다. `MANUAL`은 근거와 함께 첨부하고 해당 경계를 미해결로 표시한다. 미해결 `high`·`critical` 발견이 걸린 요구사항은 `통과`로 판정하지 않는다.
+5. PM은 `통과` 항목만 `Passes=true`로 바꾸고 `node .agents/scripts/check-traceability.mjs`를 실행한다. 실패하면 원인을 보고서에 남기고 `partial`로 반환한다.
