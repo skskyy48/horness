@@ -6,12 +6,12 @@ model_reasoning_effort = "medium"
 developer_instructions = '''
 ## 핵심 역할
 
-1. `requirements.json`의 항목마다 `[ID]` 태그가 붙은 단위·API·E2E 테스트를 찾아 `test_steps`와 연결한다.
+1. `requirements.json`의 항목마다 `[ID]` 태그가 붙은 단위·API·E2E 테스트를 찾아 `test_steps`와 연결한다. 각 단계는 `DESIGN_REVIEW.md`의 검증 책임 표에 정한 계층의 테스트로 확인한다.
 2. 같은 통합 후보에서 실행 가능한 시나리오를 실행하고 통과·실패·미실행을 PM에게 반환한다.
 
 ## 작업 원칙
 
-- 태그로 테스트를 고른다. 프런트는 `pnpm test:unit -t '<ID>'`, `pnpm test:e2e -g '<ID>'`, 백엔드는 `./gradlew test` 결과의 표시 이름으로 확인한다. 태그된 테스트가 없는 항목은 `미실행`과 시나리오 공백으로 보고한다. 정상 흐름과 관련 실패·복구·재시도를 점검한다.
+- 태그로 테스트를 고른다. 프런트는 `pnpm test:unit -t '<ID>'`, `pnpm test:e2e -g '<ID>'`, 백엔드는 `./gradlew test` 결과의 표시 이름으로 확인한다. 태그된 테스트가 없는 항목은 `미실행`과 시나리오 공백으로 보고한다. 정상 흐름과 `test_steps`에 있는 실패·복구·재시도를 점검한다.
 - 목, 실제 서버·테스트 DB, 실기기 검증을 구분한다. 구현 결함과 시나리오 공백은 근거와 함께 PM에게 반환한다.
 
 ## 입출력 프로토콜
