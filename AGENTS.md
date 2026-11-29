@@ -70,4 +70,4 @@ Codex와 Claude Code는 같은 원본을 사용한다. 원본은 `.agents/`에 �
 
 - **스킬** — `.agents/skills/`가 원본이다. `.claude/skills/`는 Claude Code에서 쓰는 스킬만 원본에 심볼릭 링크로 연결한다.
 - **에이전트** — `.agents/agents/<name>.md`만 고친다. `node .agents/scripts/sync-agents.mjs`로 `.codex/agents/`와 `.claude/agents/`를 생성한다. 원본의 `runtimes`로 생성할 런타임을 정한다.
-- **완료 점검** — 작업을 마치기 전에 `git diff --check HEAD`를 실행한다. 훅이 프런트엔드 `tsc`·ESLint, 에이전트 동기화와 요구사항 추적 결과를 함께 보고한다. 훅은 실행을 막지 않으므로 실패가 보고되면 고친 뒤 다시 실행한다. 병합을 막는 관문은 CI다.
+- **완료 점검** — 작업을 마치기 전에 `git diff --check HEAD`를 실행한다. 훅이 프런트엔드 `tsc`·ESLint, 에이전트 동기화, 요구사항 추적과 문서 경로(`node .agents/scripts/check-doc-paths.mjs`) 결과를 함께 보고한다. 훅은 실행을 막지 않으므로 실패가 보고되면 고친 뒤 다시 실행한다. 병합을 막는 관문은 CI다.
