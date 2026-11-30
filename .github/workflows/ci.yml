@@ -27,9 +27,17 @@ jobs:
         run: node .agents/scripts/check-traceability.mjs
       - name: Test doc path checker
         run: node --test .agents/scripts/check-doc-paths.test.mjs
+      - name: Test scope checker
+        run: node --test .agents/scripts/check-scope.test.mjs
+      - name: Test changed-line coverage
+        run: node --test .agents/scripts/diff-coverage.test.mjs
+      - name: Test eval grader
+        run: node --test .agents/evals/grade.test.mjs
       - name: Check paths in docs
         run: node .agents/scripts/check-doc-paths.mjs
 
 
   # frontend·backend job은 코드가 생기면 추가한다.
-  # 예: pnpm lint / typecheck / test:unit / build / test:e2e, ./gradlew test
+  # 예: pnpm lint / typecheck / test:coverage / build / test:e2e, ./gradlew test
+  # 커버리지 job은 checkout에 fetch-depth: 0을 주고, PR에서 바뀐 줄 커버리지를 실행 요약에 남긴다.
+  #   node ../.agents/scripts/diff-coverage.mjs --area frontend --base origin/${{ github.base_ref }} --summary "$GITHUB_STEP_SUMMARY"

@@ -155,7 +155,7 @@ Server Component와 Client Component의 경계, 서버에서 미리 조회할 �
 
 ## 13. 품질 및 검증
 
-테스트 계층별 책임은 [최상위 AGENTS.md의 테스트 권장 구성](../AGENTS.md#테스트-권장-구성)을 따른다. 요구사항 추적은 `node .agents/scripts/check-traceability.mjs`로 검사한다.
+테스트 계층별 책임은 [최상위 AGENTS.md의 테스트 권장 구성](../AGENTS.md#테스트-권장-구성), 계층을 고르는 기준과 작성 규칙은 [테스트 기준](TESTING.md)을 따른다. 요구사항 추적은 `node .agents/scripts/check-traceability.mjs`로 검사한다.
 
 ## 14. 주요 결정
 

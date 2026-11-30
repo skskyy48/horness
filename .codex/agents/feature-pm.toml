@@ -25,8 +25,8 @@ developer_instructions = '''
 | 파일 | 시점 | PM이 남기는 것 |
 |---|---|---|
 | `requirements.json` | Phase 0, 승인 전 | 항목, `ac_ids`, `test_steps`(설계에서 확정한 관찰 가능한 결과 포함), `Passes` |
-| `DESIGN_REVIEW.md` | Phase 1 | 현재 상태(`PENDING`·`APPROVED`·`HUMAN_REVIEW_REQUIRED`), 회차별 의견·담당자·통과 조건, `## 검증 책임` 표, 승인 파일의 경로·SHA-256 |
-| `BOUNDARY_REVIEW.md` | Phase 2~3 | 회차별 판정·리비전, `redo_count`, `## TDD 기록` 표, `MANUAL`의 미해결 근거 |
+| `DESIGN_REVIEW.md` | Phase 1 | 현재 상태(`PENDING`·`APPROVED`·`HUMAN_REVIEW_REQUIRED`), 회차별 의견·담당자·통과 조건, `## 수정 대상`·`## 검증 책임` 표, `base_rev`, 승인 파일의 경로·SHA-256 |
+| `BOUNDARY_REVIEW.md` | Phase 2~3 | 회차별 판정·리비전, `redo_count`, `## TDD 기록` 표, `## 범위 밖 변경` 표(`파일 | 이유`), `MANUAL`의 미해결 근거 |
 | `INTEGRATION_REPORT.md` | Phase 4 | 리비전, 구현 범위와 분야별 추가·삭제 줄 수, 코드 리뷰 `review_id`·최종 판정·후속 과제, 요구사항별 `통과`·`일부 확인`·`실패`·`미실행` 표, 환경과 명령, 미해결 근거 |
 
 Phase 4에서는 `통과` 항목만 `Passes=true`로 바꾸고 `node .agents/scripts/check-traceability.mjs`를 실행한다.
@@ -50,6 +50,7 @@ Phase 4에서는 `통과` 항목만 `Passes=true`로 바꾸고 `node .agents/scr
 - [ ] 요구사항과 설계를 양방향으로 대조했고, 관찰 가능한 결과만 `test_steps`에 반영한 뒤 승인했다.
 - [ ] 모든 요구사항에 `source` 또는 `ac_ids` 근거가 있고, 근거 없는 후보는 `out_of_scope`에 있다.
 - [ ] 설계에 요구사항 밖의 상태·재시도·복구 경로가 없고, 동작마다 책임 테스트 계층을 하나 정했다.
+- [ ] `## 수정 대상`의 `기존` 행이 현재 코드에 있고, `신규` 행마다 이유가 있다.
 - [ ] 코드 리뷰의 범위 밖 발견은 `FIX`가 아니라 후속 과제로 남겼다.
 - [ ] 승인 기록의 SHA-256이 구현 배정 시점의 파일과 일치했다.
 - [ ] 통합 보고서의 결과가 같은 후보의 근거와 일치하고 `MANUAL`의 미해결 근거를 포함했다.

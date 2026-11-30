@@ -68,4 +68,6 @@ src/
 - `pnpm storybook`으로 공용 원자를 미리 보고, `pnpm test:storybook`으로 조작과 접근성을 확인한다. 정적 카탈로그 빌드는 `pnpm build-storybook`으로 확인한다.
 - 테스트 코드는 `tests/` 아래에 두고, Storybook 스토리(`*.stories.tsx`)는 컴포넌트 옆에 둔다. `unit/`은 Vitest 단위 테스트(`pnpm test:unit`), `e2e/`는 Playwright E2E(`pnpm test:e2e`), `storybook/`은 공용 원자 검사다.
 - E2E는 `mobile`(Pixel 7)과 `desktop` 두 프로젝트에서 실행하고, dev 서버가 아닌 빌드한 서버(`next start`)로 검증한다. `tests/e2e/fixtures/*-mock.ts`의 MSW 서버로 API를 대체한다. 목 응답은 [OpenAPI](../contracts/openapi.yaml)의 형식을 따른다. `*-live.spec.ts`는 실제 백엔드를 대상으로 하며 기능별 환경 플래그(예: `E2E_LIVE_<FEATURE>=1`)가 있을 때만 실행한다.
+- 어느 계층에 테스트를 둘지와 E2E·단위 테스트 작성 규칙은 [테스트 기준](../docs/TESTING.md)을 따른다.
 - 코드 변경 시 `pnpm lint`와 `pnpm typecheck`를 실행한다. 로직을 바꾸면 `pnpm test:unit`, 사용자 흐름을 바꾸면 `pnpm test:e2e`로 해당 동작을 확인한다.
+- `pnpm test:coverage`(`vitest run tests/unit --coverage`, v8·lcov)는 단위 테스트를 실행하고 `coverage/`에 커버리지 리포트를 만든다. 바뀐 줄이 단위 테스트에 덮였는지는 저장소 루트에서 `node .agents/scripts/diff-coverage.mjs --area frontend`로 확인한다. E2E로만 검증한 코드는 덮이지 않은 것으로 나온다.

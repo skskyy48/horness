@@ -68,10 +68,12 @@ backend/src/
 ## 테스트 작성과 실행
 
 - 기능 추가와 버그 수정은 [레드 → 그린 → 리팩터링](../AGENTS.md#tdd)을 따른다. 요구사항을 검증하는 테스트는 `@DisplayName("[post-list-001] ...")`처럼 요구사항 ID로 시작한다. 테스트 이름에 조건과 기대 결과를 드러내고, HTTP 상태·응답 또는 저장 결과처럼 호출자가 관찰할 수 있는 동작을 검증한다.
+- 계층을 고르는 기준과 커버리지 사용법은 [테스트 기준](../docs/TESTING.md)을 따른다.
 - 판정과 상태 전이는 JUnit Jupiter 단위 테스트로 검증한다. HTTP 입력 검증, 오류 응답과 접근 권한은 Spring Boot Test로, 마이그레이션과 저장 결과는 Testcontainers의 PostgreSQL에서 검증한다.
 - API 테스트는 기능 패키지 바로 아래에 `<기능>ApiTest`로 두고, `@SpringBootTest(webEnvironment = RANDOM_PORT)`와 Testcontainers PostgreSQL로 실제 보안 필터와 DB를 거쳐 검증한다. `RANDOM_PORT`에서 서버가 저장한 데이터는 테스트 트랜잭션 밖이므로 테스트에서 정리한다.
 - 테스트는 Testcontainers가 PostgreSQL 컨테이너를 띄우므로 Docker가 실행 중이어야 한다. 필요한 환경변수는 [환경 구성](../docs/ARCHITECTURE.md#121-환경-구성)을 따른다.
 - 백엔드 코드를 변경하면 `backend/`에서 `./gradlew test`를 실행한다. 개별 테스트는 `./gradlew test --tests '패키지.테스트클래스'`로 실행할 수 있다.
+- `build.gradle`에 `jacoco` 플러그인을 적용하고 `test`가 `jacocoTestReport`(XML 리포트 켬)로 이어지게 하면, `./gradlew test`가 끝날 때 리포트가 `build/reports/jacoco/test/`에 생긴다. 바뀐 줄이 테스트에 덮였는지는 저장소 루트에서 `node .agents/scripts/diff-coverage.mjs --area backend`로 확인한다.
 
 ## 함께 갱신할 문서
 

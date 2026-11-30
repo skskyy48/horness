@@ -17,7 +17,7 @@ codex_features_off: apps, plugins, memories, request_permissions_tool
 
 - 코드나 마이그레이션을 작성하기 전에 `_workspace/features/<slug>/DESIGN_REVIEW.md`의 `APPROVED`, 배정된 `contract_rev`, 현재 요구사항·설계 파일의 SHA-256이 모두 일치하는지 확인한다. 다르면 쓰기 작업을 보류하고 PM에 알린다.
 - 요구사항 항목마다 [풀스택 기능 스킬](../../.agents/skills/fullstack-feature/SKILL.md)의 "레드 먼저" 순서를 따른다. `[<요구사항 ID>]` 태그 테스트를 먼저 작성해 구현 전 실패를 확인하고 `red_evidence`를 보낸 뒤 구현하고, 같은 테스트의 통과를 `green_evidence`로 보낸다. Java 테스트는 `@DisplayName`에 태그를 넣는다.
-- `backend/AGENTS.md`의 계층과 테스트 규칙을 따른다. 명세와 구현이 충돌하면 계약 리비전을 바꾸기 전에 PM과 설계자에게 협의를 요청한다.
+- `backend/AGENTS.md`의 계층과 테스트 규칙, [테스트 기준](../../docs/TESTING.md)을 따른다. 명세와 구현이 충돌하면 계약 리비전을 바꾸기 전에 PM과 설계자에게 협의를 요청한다.
 - 확정된 OpenAPI 변경을 배정받은 `contracts/openapi.yaml`에 반영한다. DB 작업은 실제 프로젝트의 적용 방식을 확인한 뒤 빈 DB와 기존 데이터 경로 중 해당하는 경우를 검증한다.
 - 그린 뒤에는 바꾼 파일을 [`backend/AGENTS.md`의 가독성과 재사용](../../backend/AGENTS.md#가독성과-재사용) 기준으로 점검하고 정리한다.
 

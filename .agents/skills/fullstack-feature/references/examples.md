@@ -4,7 +4,7 @@
 
 ## requirements.json
 
-`post-list`의 첫 두 항목이다. 새로 작성할 때는 `Passes`가 모두 `false`다.
+`post-list`의 첫 두 항목이다. 사용자 요청은 "홈에 게시글 목록을 보여줘."다. 첫 항목은 PRD 수용 기준을 `ac_ids`로, 둘째 항목은 요청 원문을 `source`로 근거를 댄다. 새로 작성할 때는 `Passes`가 모두 `false`다.
 
 ```json
 {
@@ -29,6 +29,7 @@
       "id": "post-list-002",
       "category": "frontend",
       "description": "비로그인 사용자가 홈을 열면 게시글 섹션이 목록 API를 조회하고 응답에 담긴 게시글별 카드를 표시한다.",
+      "source": "홈에 게시글 목록을 보여줘.",
       "ac_ids": [
         "AC-001-01"
       ],
@@ -38,6 +39,10 @@
       ],
       "Passes": false
     }
+  ],
+  "out_of_scope": [
+    "목록 조회 실패 시 자동 재시도: 요청과 수용 기준에 없어 기존 오류 안내를 재사용한다.",
+    "게시글 검색: 요청에 없다."
   ]
 }
 ```

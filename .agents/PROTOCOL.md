@@ -29,7 +29,7 @@
 | `assignment` | `feature-pm` → 설계·구현·검증 역할 | 각 Phase 시작 | 입력 파일, 허용 경로, 동료 ID |
 | `design_proposal` | `api-designer` → `ui-designer`, `db-migrator` | 초안 작성 중 | UI에는 필드·오류별 화면 복구 조건, DB에는 필드·타입·제약 |
 | `design_feedback` | `ui-designer`, `db-migrator` ↔ `api-designer` | 불일치나 필요한 필드·오류 발견 | 요청 항목, 근거, 반영할 산출물 위치 |
-| `design_ready` | 설계 역할 → `feature-pm` | 산출물 작성 완료 | 산출물 경로, 미해결 쟁점 |
+| `design_ready` | 설계 역할 → `feature-pm` | 산출물 작성 완료 | 산출물 경로, 수정 대상(`파일#심볼`, `기존`·`신규`, 신규의 이유), 미해결 쟁점 |
 | `design_review` | `feature-pm` → 설계 역할 | `CHANGES_REQUESTED` | 주석 위치, 통과 조건 |
 | `task_update` | 모든 역할 → `feature-pm` | 시작·완료·차단, 일정에 영향을 주는 변경 | 상태, 근거 |
 | `red_evidence` | 구현 역할 → `boundary-verifier` | 구현 전 테스트 실패 확인 | 요구사항 ID, 테스트 파일·이름, 명령, 실패 출력, 리비전 |
