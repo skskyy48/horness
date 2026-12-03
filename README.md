@@ -1,4 +1,4 @@
-# Horness
+# Magu
 
 여러 AI 에이전트가 역할을 나눠 웹 기능을 개발하도록 만든 작업 환경입니다. Next.js와 Spring Boot 스택을 기준으로 했습니다.
 

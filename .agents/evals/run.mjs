@@ -2,7 +2,7 @@
 // 하네스 eval 러너. 과제의 직전 커밋에 평가할 하네스 버전을 덮어쓴 저장소에서 Codex를 실행하고 grade.mjs로 채점한다.
 // 지금은 빠른 eval(Phase 1 설계 승인까지)만 지원한다.
 // Codex는 신뢰한 폴더에서만 프로젝트 설정(.codex/의 역할과 훅)을 불러온다. 실행은 ~/.codex/config.toml에
-// trust_level = "trusted"로 등록한 고정 슬롯(~/.cache/horness-evals/slot-1~3)에서 하고, 슬롯은 실행마다 비우고 다시 채운다.
+// trust_level = "trusted"로 등록한 고정 슬롯(~/.cache/magu-evals/slot-1~3)에서 하고, 슬롯은 실행마다 비우고 다시 채운다.
 // 사용:
 //   node .agents/evals/run.mjs --task <id> [--task <id>] [--harness HEAD] [--trials 3] [--parallel 3]
 //                              [--model gpt-6.2-sol] [--effort xhigh] [--out <dir>] [--record]
@@ -29,7 +29,7 @@ if (!taskIds.length) {
   process.exit(2);
 }
 const trials = Number(opt("--trials", "3"));
-const slots = [1, 2, 3].map((n) => join(homedir(), ".cache", "horness-evals", `slot-${n}`));
+const slots = [1, 2, 3].map((n) => join(homedir(), ".cache", "magu-evals", `slot-${n}`));
 const parallel = Math.min(Number(opt("--parallel", "3")), slots.length);
 const model = opt("--model", "gpt-6.2-sol");
 const effort = opt("--effort", "xhigh");
@@ -41,7 +41,7 @@ if (!harness) {
 }
 const short = harness.slice(0, 7);
 const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "");
-const out = opt("--out", join(tmpdir(), "horness-evals", `${stamp}-${short}`));
+const out = opt("--out", join(tmpdir(), "magu-evals", `${stamp}-${short}`));
 mkdirSync(out, { recursive: true });
 
 // 덮어쓸 하네스 파일. 과제 직전 커밋의 같은 경로는 지우고 평가할 버전으로 바꾼다.

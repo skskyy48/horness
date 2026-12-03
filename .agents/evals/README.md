@@ -76,7 +76,7 @@ node .agents/evals/run-role.mjs --role boundary-verifier --harness <rev> --trial
 
 ## 진행 방식
 
-1. 과제의 직전 커밋 파일만 꺼내 git 기록이 없는 새 저장소를 만든다. 기록이 있으면 에이전트가 정답 커밋을 볼 수 있다. 저장소는 고정 슬롯 `~/.cache/horness-evals/slot-1`~`slot-3`에 만든다. Codex는 신뢰한 폴더에서만 `.codex/`의 역할과 훅을 불러오므로, 처음 한 번 세 슬롯을 `~/.codex/config.toml`에 `trust_level = "trusted"`로 등록한다. 훅 신뢰 확인은 eval 실행에서만 건너뛴다.
+1. 과제의 직전 커밋 파일만 꺼내 git 기록이 없는 새 저장소를 만든다. 기록이 있으면 에이전트가 정답 커밋을 볼 수 있다. 저장소는 고정 슬롯 `~/.cache/magu-evals/slot-1`~`slot-3`에 만든다. Codex는 신뢰한 폴더에서만 `.codex/`의 역할과 훅을 불러오므로, 처음 한 번 세 슬롯을 `~/.codex/config.toml`에 `trust_level = "trusted"`로 등록한다. 훅 신뢰 확인은 eval 실행에서만 건너뛴다.
 2. 평가할 하네스의 `.agents/`, `.codex/`, `.claude/`, `AGENTS.md`, `_workspace/AGENTS.md`, `docs/TESTING.md`를 덮어쓴다. `frontend/`·`backend/AGENTS.md`는 그 시점 코드를 설명하는 문서라 덮어쓰지 않는다. 과제 정의(`.agents/evals/`)와 스크립트 테스트는 넣지 않는다.
 3. 덮어쓴 하네스가 옛 코드와 맞는지 문서 경로 검사를 돌려 `하네스 경로` 열에 남긴다. `fail`이면 하네스가 가리키는 파일 일부가 그 시점 코드에 없다.
 4. `codex exec`로 과제의 요청 원문에 eval 지시를 붙여 실행한다. Phase 0의 사용자 확인은 사람이 없으므로 자동 승인한다.

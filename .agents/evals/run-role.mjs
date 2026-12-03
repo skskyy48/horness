@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 역할 eval 러너. 실제 경계 FIX 사례의 결함 판과 수정 판에 평가할 하네스를 덮어쓰고, 역할 하나만 Codex로 실행해 grade-role.mjs로 채점한다.
 // 사례는 roles/<역할>/<사례>.json이다. 결함 판은 결함이 있던 커밋이거나, 머지된 커밋에 같은 결함을 되돌려 넣은 패치다.
-// 슬롯은 run.mjs와 같은 ~/.cache/horness-evals/slot-1~3을 쓰므로 두 러너를 동시에 돌리지 않는다.
+// 슬롯은 run.mjs와 같은 ~/.cache/magu-evals/slot-1~3을 쓰므로 두 러너를 동시에 돌리지 않는다.
 // 사용:
 //   node .agents/evals/run-role.mjs --role boundary-verifier [--case <id> ...] [--mode both|defect|clean] [--harness HEAD]
 //                                   [--trials 1] [--parallel 3] [--model <모델>] [--effort <강도>] [--no-install] [--out <dir>] [--record]
@@ -45,10 +45,10 @@ const effort = opt("--effort", front("codex_effort") ?? "high");
 const trials = Number(opt("--trials", "1"));
 const modes = opt("--mode", "both") === "both" ? ["defect", "clean"] : [opt("--mode")];
 const install = !args.includes("--no-install");
-const slots = [1, 2, 3].map((n) => ({ n, dir: join(homedir(), ".cache", "horness-evals", `slot-${n}`) }));
+const slots = [1, 2, 3].map((n) => ({ n, dir: join(homedir(), ".cache", "magu-evals", `slot-${n}`) }));
 const parallel = Math.min(Number(opt("--parallel", "3")), slots.length);
 const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "");
-const out = opt("--out", join(tmpdir(), "horness-evals", `${stamp}-${role}-${short}`));
+const out = opt("--out", join(tmpdir(), "magu-evals", `${stamp}-${role}-${short}`));
 mkdirSync(out, { recursive: true });
 
 const ids = all("--case");

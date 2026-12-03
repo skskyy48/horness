@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+### Changed
+
+- 저장소 이름을 horness에서 magu로 변경
+  - 이름만 봐서는 하네스라는 뜻이 잘 드러나지 않고 오타처럼 보였습니다.
+  - harness의 우리말인 마구(magu)로 바꿨습니다. 옛 주소는 GitHub가 새 주소로 넘겨 줍니다. eval 슬롯 경로도 `~/.cache/magu-evals/`로 바뀌어서, 이미 eval을 돌려 봤다면 `~/.codex/config.toml`에 새 슬롯 세 개를 `trust_level = "trusted"`로 다시 등록해야 합니다.
+
 ## [0.6] - 2026-12-03
 
 ### Changed
@@ -117,10 +123,10 @@
 - 개인 프로젝트에서 쓰던 하네스를 템플릿으로 분리
   - 역할 13개, 스킬 3개(`fullstack-feature`, `code-review`, `agent-creator`), 공통 프로토콜, 역할 동기화·요구사항 추적 스크립트, 게임 상세 기능을 진행한 [실제 기록](examples/game-detail/)이 들어 있습니다.
 
-[Unreleased]: https://github.com/skskyy48/horness/compare/v0.6...HEAD
-[0.6]: https://github.com/skskyy48/horness/compare/v0.5...v0.6
-[0.5]: https://github.com/skskyy48/horness/compare/v0.4...v0.5
-[0.4]: https://github.com/skskyy48/horness/compare/v0.3...v0.4
-[0.3]: https://github.com/skskyy48/horness/compare/v0.2...v0.3
-[0.2]: https://github.com/skskyy48/horness/compare/v0.1...v0.2
-[0.1]: https://github.com/skskyy48/horness/releases/tag/v0.1
+[Unreleased]: https://github.com/skskyy48/magu/compare/v0.6...HEAD
+[0.6]: https://github.com/skskyy48/magu/compare/v0.5...v0.6
+[0.5]: https://github.com/skskyy48/magu/compare/v0.4...v0.5
+[0.4]: https://github.com/skskyy48/magu/compare/v0.3...v0.4
+[0.3]: https://github.com/skskyy48/magu/compare/v0.2...v0.3
+[0.2]: https://github.com/skskyy48/magu/compare/v0.1...v0.2
+[0.1]: https://github.com/skskyy48/magu/releases/tag/v0.1
