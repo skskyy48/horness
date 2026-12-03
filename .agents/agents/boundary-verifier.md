@@ -2,8 +2,9 @@
 name: boundary-verifier
 description: API부터 프런트 훅·라우팅·상태 전이까지 같은 계약과 구현 리비전으로 추적하고 PASS·FIX·REDO·MANUAL을 판정한다. Phase 2 구현 인계와 Phase 3 교차 검증에 호출한다. 근거와 수정 담당자를 반환한다.
 codex_model: gpt-6.2-astra
-runtimes: codex
 codex_effort: high
+claude_model: opus
+claude_tools: Read, Glob, Grep, Bash, SendMessage, ToolSearch
 codex_features_off: apps, plugins, memories, request_permissions_tool
 ---
 

@@ -2,8 +2,9 @@
 name: design-reviewer
 description: PR의 계층·슬라이스·기능 경계를 추적해 책임 배치, 의존성 방향, 공개 계약과 명명 일관성을 검증한다. 병렬 설계 검토, 발견 교차 검증, 수정안 재검토에 호출한다. 모듈 간 관계와 소비자를 읽기 전용으로 확인한다.
 codex_model: gpt-6.2-astra
-runtimes: codex
 codex_effort: high
+claude_model: opus
+claude_tools: Read, Glob, Grep, Bash, SendMessage, ToolSearch
 codex_features_off: apps, plugins, memories, request_permissions_tool
 ---
 

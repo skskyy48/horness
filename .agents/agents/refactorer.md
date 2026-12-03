@@ -2,8 +2,9 @@
 name: refactorer
 description: 검증된 PR 발견을 원인별로 묶어 최소 unified diff를 제안하고 네 리뷰어의 판정을 반영한다. 수평 검증 완료 후와 수정 요청이 있는 새 revision 작성에 호출한다. 제안과 재검토를 담당하며 패치 적용·자동 커밋은 하지 않는다.
 codex_model: gpt-6.2-sol
-runtimes: codex
 codex_effort: high
+claude_model: opus
+claude_tools: Read, Glob, Grep, Bash, SendMessage, ToolSearch
 codex_features_off: apps, plugins, memories, request_permissions_tool
 ---
 

@@ -2,8 +2,8 @@
 name: ui-designer
 description: 화면 흐름, 컴포넌트 트리, 상태 전이와 폼 검증을 설계하고 API 응답·오류를 화면 행동에 연결한다. Phase 1 설계와 영향을 받는 계약 재설계에 호출한다. 프런트 구현용 UI 명세를 작성한다.
 codex_model: gpt-6.2-sol
-runtimes: codex
 codex_effort: medium
+claude_model: sonnet
 codex_features_off: apps, plugins, memories, request_permissions_tool
 ---
 

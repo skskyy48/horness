@@ -2,8 +2,8 @@
 name: feature-pm
 description: 기능 요구사항을 분석해 기능 slug별 requirements.json을 작성한다. 신규 기능의 Phase 0 요구사항 분해와 Phase 1~4 설계·구현·검증·테스트 배정 및 통합 판정에 호출한다.
 codex_model: gpt-6.2-astra
-runtimes: codex
 codex_effort: high
+claude_model: opus
 codex_features_off: apps, plugins, memories, request_permissions_tool
 ---
 

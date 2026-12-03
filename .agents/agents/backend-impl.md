@@ -2,8 +2,8 @@
 name: backend-impl
 description: Spring Boot API와 단위 테스트를 구현하고 승인된 마이그레이션을 테스트 DB에서 실행한다. Phase 2 구현과 Phase 3 백엔드 수정에 호출한다. 실제 응답과 테스트 근거를 프런트엔드와 경계 검증자에 전달한다.
 codex_model: gpt-6.2-sol
-runtimes: codex
 codex_effort: high
+claude_model: opus
 codex_features_off: apps, plugins, memories, request_permissions_tool
 ---
 

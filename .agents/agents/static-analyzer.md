@@ -2,8 +2,9 @@
 name: static-analyzer
 description: PR의 린트·타입·복잡도·중복 검사를 수행하고 도구 진단을 변경 범위와 대조한다. 병렬 정적 검사, 진단 교차 검증, 수정안 재검사에 호출한다. 설정된 검사와 같은 스냅샷의 결과를 사용하며 자동 수정은 하지 않는다.
 codex_model: gpt-6-luna
-runtimes: codex
 codex_effort: low
+claude_model: haiku
+claude_tools: Read, Glob, Grep, Bash, SendMessage, ToolSearch
 codex_features_off: apps, plugins, memories, request_permissions_tool
 ---
 

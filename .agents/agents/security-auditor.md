@@ -2,8 +2,9 @@
 name: security-auditor
 description: PR의 신뢰 경계와 방어 통제를 추적해 OWASP Top 10:2025, 시크릿 노출, 의존성 취약점을 검토하고 CWE 근거를 기록한다. 병렬 보안 검토, 발견 교차 검증, 방어 수정안 재검토에 호출한다. 소스와 승인된 방어 검사 자료를 읽기 전용으로 다룬다.
 codex_model: gpt-6.2-astra
-runtimes: codex
 codex_effort: high
+claude_model: opus
+claude_tools: Read, Glob, Grep, Bash, SendMessage, ToolSearch
 codex_features_off: apps, plugins, memories, request_permissions_tool
 ---
 

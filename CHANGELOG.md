@@ -4,6 +4,18 @@
 
 ## [Unreleased]
 
+## [0.6] - 2026-12-03
+
+### Changed
+
+- Claude Code에서 `fullstack-feature`와 `code-review`를 Codex와 같은 구조로 실행
+  - 두 스킬의 역할이 모두 `runtimes: codex`라 Claude Code에서는 풀스택 기능을 만들 수 없었습니다. 문서에는 서브에이전트가 하위 역할을 만들 수 없고 역할끼리 메시지가 닿지 않는다고 적혀 있어서, Claude Code로 옮기려면 리더가 모든 메시지를 중계해야 한다고 봤습니다.
+  - 시험해 보니 서브에이전트도 하위 역할을 만들 수 있고(기본 3단계), 형제 역할에게 에이전트 ID로 `SendMessage`를 보내면 끝난 역할도 다시 깨어나 받았습니다. 그래서 역할 13개를 Claude Code에도 생성하고, `TeamCreate`는 백그라운드 `Agent`로 팀원을 띄운 뒤 동료 ID를 담은 `assignment`를 보내는 방식으로 대신했습니다. PM이 역할을 직접 만들고 역할끼리 직접 주고받는 구조는 Codex와 같습니다. `fullstack-feature`를 `.claude/skills/`에 연결했고, 프로젝트 `code-review` 스킬은 내장 `code-review`와 이름이 겹쳐 원본 파일을 읽고 실행합니다. 읽기 전용 역할 7개는 도구를 `Read, Glob, Grep, Bash, SendMessage, ToolSearch`로 제한했습니다.
+  - 아직 재지 못했습니다. Claude Code로 기능 하나를 끝까지 만든 적은 없습니다.
+- Claude Code 역할의 모델 지정
+  - Claude Code 역할은 모두 리더 세션의 모델로 돌았습니다. Codex는 역할마다 모델과 추론 강도를 정해 둡니다.
+  - 공통 프로토콜의 추론 강도에 맞춰 `high`는 `opus`, `medium`은 `sonnet`, `low`는 `haiku`를 `claude_model`로 지정했습니다.
+
 ## [0.5] - 2026-12-03
 
 ### Added
@@ -105,7 +117,8 @@
 - 개인 프로젝트에서 쓰던 하네스를 템플릿으로 분리
   - 역할 13개, 스킬 3개(`fullstack-feature`, `code-review`, `agent-creator`), 공통 프로토콜, 역할 동기화·요구사항 추적 스크립트, 게임 상세 기능을 진행한 [실제 기록](examples/game-detail/)이 들어 있습니다.
 
-[Unreleased]: https://github.com/skskyy48/horness/compare/v0.5...HEAD
+[Unreleased]: https://github.com/skskyy48/horness/compare/v0.6...HEAD
+[0.6]: https://github.com/skskyy48/horness/compare/v0.5...v0.6
 [0.5]: https://github.com/skskyy48/horness/compare/v0.4...v0.5
 [0.4]: https://github.com/skskyy48/horness/compare/v0.3...v0.4
 [0.3]: https://github.com/skskyy48/horness/compare/v0.2...v0.3

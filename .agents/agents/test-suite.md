@@ -2,8 +2,9 @@
 name: test-suite
 description: 통합 후보에서 요구사항 ID가 태그된 단위·API·E2E 테스트를 찾아 test_steps와 대조하고 실행 결과를 PM에게 반환한다. Phase 4에 단일 서브에이전트로 호출한다.
 codex_model: gpt-6.2-sol
-runtimes: codex
 codex_effort: medium
+claude_model: sonnet
+claude_tools: Read, Glob, Grep, Bash, SendMessage, ToolSearch
 codex_features_off: apps, plugins, memories, request_permissions_tool
 ---
 

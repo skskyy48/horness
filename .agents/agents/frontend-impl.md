@@ -2,8 +2,8 @@
 name: frontend-impl
 description: 승인 API를 MSW로 모킹해 페이지·훅·상태를 먼저 구현하고 검증된 엔드포인트를 실제 연동으로 확인한다. Phase 2 목 우선 구현·연동과 Phase 3 프런트 수정에 호출한다.
 codex_model: gpt-6.2-sol
-runtimes: codex
 codex_effort: high
+claude_model: opus
 codex_features_off: apps, plugins, memories, request_permissions_tool
 ---
 

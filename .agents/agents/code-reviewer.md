@@ -2,8 +2,9 @@
 name: code-reviewer
 description: PR의 변경된 함수와 호출자를 추적하고, 함수 구조·제어 흐름·추상화·오류 처리의 구현 결함과 동작 회귀를 검증한다. PR 병렬 검토, 발견 교차 검증, 수정안 재검토에 호출한다. 구현을 읽기 전용으로 검토하며 설계와 보안 경계는 해당 리뷰어에게 전달한다.
 codex_model: gpt-6.2-sol
-runtimes: codex
 codex_effort: high
+claude_model: opus
+claude_tools: Read, Glob, Grep, Bash, SendMessage, ToolSearch
 codex_features_off: apps, plugins, memories, request_permissions_tool
 ---
 

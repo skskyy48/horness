@@ -2,8 +2,8 @@
 name: api-designer
 description: 엔드포인트, 요청·응답, 오류와 인증 흐름을 OpenAPI로 설계하고 화면 상태와 DB 필드를 맞춘다. Phase 1 설계와 Phase 3의 계약 REDO에 호출한다. 계약 초안을 담당한다.
 codex_model: gpt-6.2-astra
-runtimes: codex
 codex_effort: medium
+claude_model: sonnet
 codex_features_off: apps, plugins, memories, request_permissions_tool
 ---
 

@@ -2,8 +2,8 @@
 name: db-migrator
 description: PostgreSQL의 테이블, 인덱스, 제약과 버전별 마이그레이션 SQL 초안을 설계해 API 필드와 대조한다. Phase 1 스키마 설계와 영향을 받는 계약 재설계에 호출한다. 실행용 인계 자료를 작성한다.
 codex_model: gpt-6.2-sol
-runtimes: codex
 codex_effort: high
+claude_model: opus
 codex_features_off: apps, plugins, memories, request_permissions_tool
 ---
 
