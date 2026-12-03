@@ -4,12 +4,18 @@
 
 ## [Unreleased]
 
+## [0.7] - 2026-12-03
+
 ### Added
 
 - 테스트 약화 검사(`check-test-gates.mjs`)
   - 다른 하네스와 비교해 보니, 구현자가 테스트를 지우거나 `.skip`을 붙이거나 단언을 줄여 통과시키는 경우를 잡는 장치가 없었습니다. 요구사항 추적은 `.skip`된 테스트의 태그를 세지 않는 정도였고, 레드 근거를 확인한 뒤 테스트가 약해졌는지는 보지 않았습니다.
   - diff에서 테스트 삭제, 건너뛰기, 단언 감소, 검사 억제 주석, 검사 설정 완화를 표시합니다. 막지 않고 표시만 하며, 정당한지는 `code-reviewer`가 표시마다 판단해 리뷰 보고서에 남깁니다. `boundary-verifier`는 레드와 그린 리비전 사이에 같은 검사를 돌려, 테스트를 약하게 바꿔 통과시켰으면 `FIX`로 판정합니다. CI는 PR 실행 요약에 결과를 남깁니다.
   - 개인 프로젝트의 최근 머지 PR 8개에 돌려 보니 5개에서 표시가 나왔습니다. 화면 개편 PR에서 요구사항 태그가 붙은 테스트 2개가 지워진 것을 찾았습니다. 표시 19건이 나온 통합 PR은 대부분 시나리오 버전에 따른 조건부 `skip`이라 정당한 변경이었습니다.
+- 레드 인정 기준과 TDD 핑계 반박표(`docs/TESTING.md`의 레드와 그린)
+  - TDD 규칙은 "구현 전에 실패를 확인한다"는 목록뿐이었습니다. 무엇을 레드로 인정하는지, 다른 결과로도 통과하는 단언이 왜 문제인지, 에이전트가 레드를 건너뛰려 할 때 무엇을 보고 멈출지는 적혀 있지 않았습니다.
+  - 레드로 인정하는 실패 표, 실제 경계 결함을 예로 든 나쁜 단언과 좋은 단언, 그린에서 하지 않는 일, 건너뛰고 싶을 때 떠오르는 이유 8개와 반박, 멈춰야 할 신호 5개를 한 절에 모았습니다. `AGENTS.md`의 TDD 절, 구현 역할 두 개, `single-layer-change`가 이 절을 따릅니다.
+  - 아직 재지 못했습니다. 압박 상황을 과제로 한 역할 eval이 필요합니다.
 
 ### Changed
 
@@ -130,7 +136,8 @@
 - 개인 프로젝트에서 쓰던 하네스를 템플릿으로 분리
   - 역할 13개, 스킬 3개(`fullstack-feature`, `code-review`, `agent-creator`), 공통 프로토콜, 역할 동기화·요구사항 추적 스크립트, 게임 상세 기능을 진행한 [실제 기록](examples/game-detail/)이 들어 있습니다.
 
-[Unreleased]: https://github.com/skskyy48/magu/compare/v0.6...HEAD
+[Unreleased]: https://github.com/skskyy48/magu/compare/v0.7...HEAD
+[0.7]: https://github.com/skskyy48/magu/compare/v0.6...v0.7
 [0.6]: https://github.com/skskyy48/magu/compare/v0.5...v0.6
 [0.5]: https://github.com/skskyy48/magu/compare/v0.4...v0.5
 [0.4]: https://github.com/skskyy48/magu/compare/v0.3...v0.4
