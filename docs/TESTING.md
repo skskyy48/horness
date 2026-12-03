@@ -85,18 +85,18 @@
 
 ```ts
 // 나쁨: 상세가 떠도, 실패 안내가 떠도 통과한다. 수정 전 구현에서도 레드가 나지 않는다.
-test('[game-detail-005] 201 응답을 처리한다', async ({ page }) => {
+test('[item-detail-005] 201 응답을 처리한다', async ({ page }) => {
   // 이 요청에만 201 응답을 돌려준다 (fixtures의 덮어쓰기 방식을 따른다)
-  await page.goto('/games/g-2');
+  await page.goto('/items/2');
   await expect(page.getByRole('main')).toBeVisible();
 });
 
 // 좋음: 실패 안내가 떠야 하고, 상세가 남지 않아야 통과한다.
-test('[game-detail-005] 201 응답은 조회 실패로 안내하고 상세를 그리지 않는다', async ({ page }) => {
+test('[item-detail-005] 201 응답은 조회 실패로 안내하고 상세를 그리지 않는다', async ({ page }) => {
   // 이 요청에만 201 응답을 돌려준다
-  await page.goto('/games/g-2');
-  await expect(page.getByRole('status')).toHaveText('게임 상세를 불러오지 못했어요.');
-  await expect(page.getByRole('heading', { name: '두 번째 게임' })).toHaveCount(0);
+  await page.goto('/items/2');
+  await expect(page.getByRole('status')).toHaveText('상세를 불러오지 못했어요.');
+  await expect(page.getByRole('heading', { name: '두 번째 항목' })).toHaveCount(0);
 });
 ```
 
