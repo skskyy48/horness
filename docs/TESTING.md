@@ -60,6 +60,7 @@
 - 프런트엔드는 `pnpm test:coverage`(Vitest v8, lcov 리포트 `frontend/coverage/lcov.info`), 백엔드는 JaCoCo(`./gradlew test` 뒤 XML 리포트 `backend/build/reports/jacoco/test/jacocoTestReport.xml`)로 리포트를 만든다. CI는 두 리포트를 아티팩트로 남긴다.
 - 프런트엔드 커버리지는 단위 테스트만 잰다. 화면 통합 테스트로만 검증한 화면 코드는 덮이지 않은 것으로 나오며 정상이다.
 - 전체 커버리지의 목표 수치는 두지 않는다. PR에서는 `node .agents/scripts/diff-coverage.mjs`로 바뀐 실행 줄의 커버리지를 본다. CI는 PR 실행 요약에 같은 표를 남긴다.
+- 테스트를 지우거나 건너뛰거나 단언을 줄이거나 린트·타입·커버리지 검사를 억제·완화하는 변경은 `node .agents/scripts/check-test-gates.mjs`가 표시한다. 표시는 막지 않고 CI의 PR 실행 요약과 코드 리뷰에 넘기며, 리뷰어가 표시마다 정당한지 판단한다.
 - 리뷰에서는 바뀐 순수 로직(프런트엔드 `shared` 계층과 `model` 폴더, 백엔드의 Spring 없이 테스트하는 규칙 클래스)이 덮이지 않았으면 이유를 확인한다.
 - 지금은 표시만 하고 머지를 막지 않는다. PR 몇 개의 결과를 본 뒤 순수 로직 경로에만 기준을 건다(예: 바뀐 실행 줄 5줄 이상에서 80% 미만이면 실패). 화면 코드에는 기준을 걸지 않는다.
 - 커버리지는 코드가 실행됐는지만 보여 주고 결과를 제대로 검증했는지는 보여 주지 않는다. 테스트의 검증력을 따로 확인해야 하면 뮤테이션 테스트(Stryker, PIT)를 검토한다.

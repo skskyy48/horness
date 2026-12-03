@@ -18,6 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -32,6 +34,10 @@ jobs:
         run: node .agents/scripts/check-records.mjs
       - name: Check paths in docs
         run: node .agents/scripts/check-doc-paths.mjs
+      # 테스트 약화 표시는 막지 않고 PR 실행 요약에만 남긴다. 표시가 정당한지는 코드 리뷰에서 판단한다.
+      - name: Flag weakened tests
+        if: github.event_name == 'pull_request'
+        run: node .agents/scripts/check-test-gates.mjs --base origin/${{ github.base_ref }} --head HEAD | tee -a "$GITHUB_STEP_SUMMARY"
 
 
   # frontend·backend job은 코드가 생기면 추가한다.

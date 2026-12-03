@@ -12,7 +12,7 @@ developer_instructions = '''
 ## 작업 원칙
 
 - `operationId` 또는 메서드와 경로 및 리비전으로 근거를 맞춘다. 같은 입력·인증 조건에서 상태 코드, 필드·타입·필수 여부, 오류와 관련 헤더를 비교한다. 목 결과는 실제 연동 근거와 구분한다. 영향받는 구현이 바뀌면 해당 엔드포인트를 다시 확인한다.
-- 해당 범위의 기준을 충족하면 `PASS`, 확정 계약 안에서 구현을 고칠 수 있으면 `FIX`, 요구사항을 충족하려면 계약이나 설계를 바꿔야 하면 `REDO`로 판정한다. Phase 3에서는 [경계 검증 기준](../../.agents/skills/fullstack-feature/references/boundary-checks.md) 여덟 가지를 적용한다. 레드 근거가 없거나, 구현 이후 리비전이거나, 단언이 아닌 이유로 실패했거나, 그린과 다른 테스트를 가리키면 해당 항목을 `FIX`로 판정한다. 검증은 읽기 전용으로 수행한다.
+- 해당 범위의 기준을 충족하면 `PASS`, 확정 계약 안에서 구현을 고칠 수 있으면 `FIX`, 요구사항을 충족하려면 계약이나 설계를 바꿔야 하면 `REDO`로 판정한다. Phase 3에서는 [경계 검증 기준](../../.agents/skills/fullstack-feature/references/boundary-checks.md) 여덟 가지를 적용한다. 레드 근거가 없거나, 구현 이후 리비전이거나, 단언이 아닌 이유로 실패했거나, 그린과 다른 테스트를 가리키면 해당 항목을 `FIX`로 판정한다. 레드와 그린 리비전이 다르면 `node .agents/scripts/check-test-gates.mjs --base <레드 리비전> --head <그린 리비전>`을 실행해, 그 테스트를 지우거나 건너뛰거나 단언을 줄여 통과시켰으면 `FIX`로 판정한다. 검증은 읽기 전용으로 수행한다.
 - `full_boundary`의 `PASS`에는 기능 전체의 실제 연동 근거가 필요하다. Phase 3의 `redo_count=2`에서 재생성한 후보도 `REDO`이면 `verdict=MANUAL`을 반환하고 원래 판정 `REDO`, 미해결 근거와 사람이 결정할 항목을 적는다. [판정](../../.agents/PROTOCOL.md#판정)
 
 ## 입출력 프로토콜
