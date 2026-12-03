@@ -121,12 +121,31 @@ test("diff 모드: 표에 없는 새 공개 심볼과 생기지 않은 신규를
   commit(dir);
   const r = run(dir);
   assert.equal(r.code, 0, r.out);
-  assert.match(r.out, /새 공개 심볼: web\/actions\.tsx#useRoundRestart/);
-  assert.match(r.out, /새 공개 심볼: api\/PreviewRoundService\.java#restart/);
+  assert.match(r.out, /새 공개 심볼 web\/actions\.tsx: useRoundRestart$/m);
+  assert.match(r.out, /새 공개 심볼 api\/PreviewRoundService\.java: restart$/m);
   assert.match(r.out, /신규 파일이 생기지 않음: web\/restart\.spec\.ts/);
-  assert.match(r.out, /새 공개 심볼: web\/dialog\.tsx#useDialogState/);
-  assert.doesNotMatch(r.out, /#RestartDialog/);
-  assert.doesNotMatch(r.out, /#RoundActions|#start\b/);
+  assert.match(r.out, /새 공개 심볼 web\/dialog\.tsx: useDialogState$/m);
+  assert.doesNotMatch(r.out, /RestartDialog/);
+  assert.doesNotMatch(r.out, /RoundActions|: start\b/);
+});
+
+test("diff 모드: 파일 단위로 승인한 파일과 스타일 파일의 새 export는 경고하지 않고, 나머지는 파일별로 묶는다", () => {
+  const { dir, base } = repo();
+  write(dir, {
+    "_workspace/features/a/DESIGN_REVIEW.md": review(
+      [...rows, ["a-001", "`web/history.ts`", "신규", "기록 모델"], ["a-001", "`web/actions.css.ts#button`", "기존", "-"]],
+      base,
+    ),
+    "web/history.ts": "export type History = {};\nexport function toHistory() {}\n",
+    "web/actions.css.ts": "export const button = style({});\nexport const dialog = style({});\n",
+    "web/actions.tsx": actions + "export function useRoundRestart() {}\nexport const restartLabel = '다시하기';\n",
+  });
+  commit(dir);
+  const r = run(dir);
+  assert.equal(r.code, 0, r.out);
+  assert.doesNotMatch(r.out, /web\/history\.ts|web\/actions\.css\.ts/);
+  assert.match(r.out, /^경고: 표에 없는 새 공개 심볼 web\/actions\.tsx: useRoundRestart, restartLabel$/m);
+  assert.match(r.out, /경고 2건/); // 묶인 새 심볼 1건 + 생기지 않은 신규 테스트 파일 1건
 });
 
 test("diff 모드: base_rev가 없으면 실패한다", () => {

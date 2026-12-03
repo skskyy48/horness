@@ -3,6 +3,7 @@
 //   --design  설계 승인 전. `기존` 행의 파일·심볼이 현재 코드에 있는지, `신규` 행에 이유가 있고 아직 없는 심볼인지 본다.
 //   기본      구현 후. `base_rev..head`에서 바뀐 파일이 표나 `BOUNDARY_REVIEW.md`의 `## 범위 밖 변경` 표에 있는지 본다.
 //             새로 생긴 export·public 선언이 표에 없거나 `신규` 행이 생기지 않았으면 경고한다(정규식 기반이라 참고 신호).
+//             표에 `#심볼` 없이 파일 단위로 올린 파일과 스타일 파일(.css.ts)의 export는 경고하지 않고, 경고는 파일별로 묶는다.
 // 실패(종료 코드 1): 설계 모드의 잘못된 행, diff 모드의 사유 없는 표 밖 파일. 경고는 종료 코드에 영향을 주지 않는다.
 // 사용: node .agents/scripts/check-scope.mjs <slug> [--design] [--base <rev>] [--head <rev>] [--root <저장소>]
 import { spawnSync } from "node:child_process";
@@ -118,11 +119,16 @@ if (designMode) {
       if (name) added.set(`${file}#${name}`, { file, name });
     }
   }
+  // 파일 단위로 승인한 파일은 안의 심볼까지 승인한 것으로 본다. 스타일 파일의 export는 클래스 이름이라 공개 API가 아니다.
+  const wholeFile = new Set(targets.filter((t) => !t.symbol).map((t) => t.file));
+  const unlisted = new Map();
   for (const { file: f, name } of added.values()) {
+    if (wholeFile.has(f) || f.endsWith(".css.ts")) continue;
     const before = git("show", `${base}:${f}`);
     if (before.status === 0 && hasSymbol(before.stdout, name)) continue; // 기존 심볼의 선언 줄이 바뀐 경우
-    if (!targets.some((t) => t.file === f && t.symbol === name)) warnings.push(`표에 없는 새 공개 심볼: ${f}#${name}`);
+    if (!targets.some((t) => t.file === f && t.symbol === name)) unlisted.set(f, [...(unlisted.get(f) ?? []), name]);
   }
+  for (const [f, names] of unlisted) warnings.push(`표에 없는 새 공개 심볼 ${f}: ${names.join(", ")}`);
   for (const t of targets.filter((t) => t.kind === "신규")) {
     const after = git("show", `${head}:${t.file}`);
     if (after.status !== 0) warnings.push(`신규 파일이 생기지 않음: ${t.file}`);

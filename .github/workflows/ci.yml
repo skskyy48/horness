@@ -25,14 +25,11 @@ jobs:
         run: node .agents/scripts/sync-agents.mjs --check
       - name: Check requirement → test traceability
         run: node .agents/scripts/check-traceability.mjs
-      - name: Test doc path checker
-        run: node --test .agents/scripts/check-doc-paths.test.mjs
-      - name: Test scope checker
-        run: node --test .agents/scripts/check-scope.test.mjs
-      - name: Test changed-line coverage
-        run: node --test .agents/scripts/diff-coverage.test.mjs
-      - name: Test eval grader
-        run: node --test .agents/evals/grade.test.mjs
+      # 하네스 스크립트 테스트는 파일 패턴으로 모아 돌린다. 테스트를 추가해도 이 워크플로를 고치지 않는다.
+      - name: Test harness scripts
+        run: node --test .agents/scripts/*.test.mjs .agents/evals/*.test.mjs
+      - name: Check feature records
+        run: node .agents/scripts/check-records.mjs
       - name: Check paths in docs
         run: node .agents/scripts/check-doc-paths.mjs
 

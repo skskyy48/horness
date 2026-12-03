@@ -10,7 +10,7 @@
 
 - [ ] 변경한 동작의 테스트를 먼저 실패시키고(레드) 통과시켰다(그린). 테스트 이름에 `[요구사항 ID]` 태그가 있다.
 - [ ] `node .agents/scripts/check-traceability.mjs` 통과
-- [ ] `git diff --check HEAD` 실행, 훅이 보고한 tsc·ESLint·에이전트 동기화·요구사항 추적·문서 경로 결과 확인
+- [ ] `git diff --check HEAD` 실행, 훅이 보고한 tsc·ESLint·에이전트 동기화·요구사항 추적·기능 기록·문서 경로 결과 확인
 - [ ] 프런트엔드: `pnpm lint` · `pnpm typecheck` · `pnpm test:unit` · 필요하면 `pnpm test:e2e` (`frontend/`)
 - [ ] 백엔드: `./gradlew test` (`backend/`)
 

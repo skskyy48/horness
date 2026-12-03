@@ -1,6 +1,6 @@
 # 하네스 eval
 
-하네스 규칙(`.agents/`, `.codex/`, `.claude/`)을 바꿨을 때 결과가 실제로 나아졌는지 같은 과제로 다시 돌려 비교한다. 지금은 빠른 eval(`fullstack-feature`의 Phase 1 설계 승인까지)만 지원한다.
+하네스 규칙(`.agents/`, `.codex/`, `.claude/`)을 바꿨을 때 결과가 실제로 나아졌는지 같은 과제로 다시 돌려 비교한다. 빠른 eval(`fullstack-feature`의 Phase 1 설계 승인까지)과 경계 검증 역할 eval을 지원한다.
 
 이 저장소는 템플릿이라 과제가 없다. 프로젝트에 하네스를 적용한 뒤 머지된 기능으로 과제 파일을 추가해 쓴다.
 
@@ -40,6 +40,39 @@ node .agents/evals/run.mjs --task <과제 id> [--task <과제 id>] --harness <re
 - 하네스 규칙을 고칠 때 보는 개발용 과제와, 보지 않는 검증용 과제를 나눈다. 개발용 과제의 점수는 그대로 믿지 않고, 하네스의 효과는 검증용 과제로 판단한다.
 - 하네스 문서에 과제의 실제 내용(요구사항, 파일명, 심볼)을 예시로 넣지 않는다. 넣으면 에이전트가 정답을 보고 푼다.
 - 과제는 바꾸지 않고 추가만 한다. 바꾸면 이전 결과와 비교할 수 없다.
+
+## 역할 eval
+
+빠른 eval은 Phase 1까지만 보므로 구현 뒤 역할이 결함을 잡는지는 재지 못한다. 역할 eval은 실제로 있었던 경계 `FIX`를 과제로 삼아 역할 하나만 다시 돌린다.
+
+```sh
+node .agents/evals/run-role.mjs --role boundary-verifier --harness <rev> --trials 2 --record
+```
+
+- 과제마다 결함 판과 정상 판을 하나씩 돌린다. 결함 판에서는 `FIX`와 결함 파일 지적이, 정상 판에서는 `PASS`가 통과다. 정상 판은 무엇이든 `FIX`로 판정하는 역할을 걸러낸다.
+- 정상 판에서 다른 결함을 찾을 수 있다. 사람이 코드로 확인한 결함은 과제의 `clean.known`에 요구사항과 파일을 적고, 그 지적만 남긴 `FIX`는 통과로 센다. 확인하지 않은 지적은 오탐으로 둔다.
+- 그 기능의 `BOUNDARY_REVIEW.md`, `INTEGRATION_REPORT.md`, 리뷰 보고서와 실행 로그는 지운다. 정답이 적혀 있다. 역할은 판정을 `eval-verdict.json`에 남기고 코드를 고치지 않는다. 레드·그린 기록(경계 기준 8)은 지운 기록에 있으므로 판정 범위에서 뺀다.
+- `--model`·`--effort` 기본값은 평가할 하네스의 역할 정의(`codex_model`, `codex_effort`)다. 프런트엔드 의존성은 실행 전에 설치하고, `frontend/playwright.config.ts`의 `const port = <번호>;`를 슬롯마다 바꿔 E2E 서버 포트가 겹치지 않게 한다. `run.mjs`와 슬롯을 같이 쓰므로 동시에 돌리지 않는다.
+
+템플릿에는 과제가 없다. 기능을 만들며 경계 `FIX`가 나오면 `roles/boundary-verifier/<과제>.json`으로 추가한다.
+
+```json
+{
+  "id": "post-list-null-item",
+  "role": "boundary-verifier",
+  "feature": "post-list",
+  "kind": "real",
+  "source": "post-list 경계 검증 1회차 FIX. 목록 응답의 null 항목이 렌더링 예외로 이어졌다.",
+  "requirements": ["post-list-002"],
+  "defect": { "rev": "<결함이 있던 커밋>" },
+  "clean": { "rev": "<FIX를 반영한 커밋>", "known": [] },
+  "expect": { "files": ["frontend/src/shared/api/index.ts"] }
+}
+```
+
+- `real` — 결함이 있던 커밋이 남아 있으면 그 커밋을 `defect.rev`로 쓴다. FIX 기록이 첫 커밋에 이미 들어가 결함 커밋이 없는 경우가 많으므로, 경계 검증 중에 후보 커밋을 남겨 두면 과제로 쓰기 쉽다.
+- `seeded` — 머지된 커밋에 같은 결함을 되돌려 넣은 패치를 `defect.patch`로 둔다. 결함을 잡은 회귀 테스트도 패치에서 지우고, 패치를 만들 때 원래 회귀 테스트가 결함 판에서 실패하는지 확인한다. 쓰지 않는 함수가 남는 식으로 정적 검사가 답을 알려주지 않게 만든다.
+- 하네스 문서가 그 FIX를 보고 규칙이나 예시를 더했다면 그 과제는 개발용으로 본다.
 
 ## 진행 방식
 
