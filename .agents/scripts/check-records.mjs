@@ -7,9 +7,12 @@
 //               일부만 돌렸으면 최종 판정이 `검토 미완료`여야 한다.
 //   tdd      — `BOUNDARY_REVIEW.md`의 `## TDD 기록` 표에서 행마다 레드와 그린이 커밋 리비전을 가리킨다.
 //               리비전 뒤에 `+`를 붙인 미커밋 변경과 `작업 트리`는 인정하지 않는다. 레드 칸이 `회귀 방지`로 시작하는
-//               행(바꾸지 않는 동작의 회귀 테스트)은 레드 리비전을 요구하지 않는다.
+//               행(바꾸지 않는 동작의 회귀 테스트)은 레드 리비전을 요구하지 않는다. 적은 커밋은 저장소에 있고
+//               HEAD 기록에 들어 있어야 한다. 기능 브랜치를 squash하거나 다시 써서 레드·그린 커밋이 사라지면 실패한다.
+//               함께 적은 blob·트리 해시는 리비전으로 보지 않는다.
 // 이 검사 이전에 머지된 기능의 누락은 records-baseline.json에 `{ "<slug>": ["review", "coverage", "reviewers", "tdd"] }`처럼 적어 경고로만 알린다.
 // 사용: node .agents/scripts/check-records.mjs [--root <저장소>]
+import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -40,6 +43,29 @@ function tddRows(md) {
 }
 // 커밋 SHA가 있고, 그 뒤에 미커밋 변경을 더한 표기(`abc1234` + 테스트)나 작업 트리 표기가 없어야 한다.
 const committed = (cell) => /\b[0-9a-f]{7,40}\b/.test(cell) && !/[0-9a-f]{7,40}`?\s*\+|작업 트리|미커밋|working tree/i.test(cell);
+
+// 리비전의 상태: 저장소에 없음(missing), commit이 아닌 객체(other), HEAD 기록 밖 커밋(unreachable), HEAD 기록 안 커밋(reachable).
+const git = (...a) => spawnSync("git", a, { cwd: root, encoding: "utf8" });
+const states = new Map();
+function revState(sha) {
+  if (!states.has(sha)) {
+    const type = git("cat-file", "-t", sha);
+    const state =
+      type.status !== 0 ? "missing" : type.stdout.trim() !== "commit" ? "other" : git("merge-base", "--is-ancestor", sha, "HEAD").status === 0 ? "reachable" : "unreachable";
+    states.set(sha, state);
+  }
+  return states.get(sha);
+}
+// 레드·그린 칸의 문제를 돌려준다. 문제가 없으면 null이다.
+function revisionProblem(cell, label) {
+  if (!committed(cell)) return `${label} 리비전이 커밋이 아님`;
+  const revs = [...new Set(cell.match(/\b[0-9a-f]{7,40}\b/g))].map((sha) => [sha, revState(sha)]);
+  const pick = (state) => revs.filter(([, s]) => s === state).map(([sha]) => sha).join(", ");
+  if (pick("missing")) return `${label} 리비전이 저장소에 없음: ${pick("missing")}`;
+  if (pick("unreachable")) return `${label} 커밋이 HEAD 기록에 없음: ${pick("unreachable")}. 기능 브랜치를 squash하거나 다시 쓰지 않는다`;
+  if (!pick("reachable")) return `${label} 리비전이 커밋이 아님`;
+  return null;
+}
 
 const errors = [];
 const warnings = [];
@@ -73,8 +99,10 @@ for (const slug of existsSync(featuresDir) ? readdirSync(featuresDir).sort() : [
   const rows = boundary && tddRows(boundary);
   if (!rows?.length) problem("tdd", "`BOUNDARY_REVIEW.md`에 `## TDD 기록` 표가 없음");
   for (const [id, , red = "", green = ""] of rows ?? []) {
-    if (!/^회귀 방지/.test(red) && !committed(red)) problem("tdd", `TDD 기록 ${id} 레드가 커밋 리비전이 아님. 실패하는 테스트를 커밋하고 그 SHA를 적는다`);
-    if (!committed(green)) problem("tdd", `TDD 기록 ${id} 그린이 커밋 리비전이 아님. 통과한 구현을 커밋하고 그 SHA를 적는다`);
+    const redProblem = /^회귀 방지/.test(red) ? null : revisionProblem(red, "레드");
+    const greenProblem = revisionProblem(green, "그린");
+    if (redProblem) problem("tdd", `TDD 기록 ${id} ${redProblem}${redProblem.endsWith("아님") ? ". 실패하는 테스트를 커밋하고 그 SHA를 적는다" : ""}`);
+    if (greenProblem) problem("tdd", `TDD 기록 ${id} ${greenProblem}${greenProblem.endsWith("아님") ? ". 통과한 구현을 커밋하고 그 SHA를 적는다" : ""}`);
   }
 
   const section = report.match(/^## 수정 범위와 커버리지\s*\n([\s\S]*?)(?=^## |(?![\s\S]))/m);

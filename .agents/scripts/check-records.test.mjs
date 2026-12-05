@@ -17,10 +17,23 @@ const write = (dir, files) => {
     writeFileSync(join(dir, path), body);
   }
 };
+// 임시 저장소에 레드·그린 커밋과, HEAD에 들어가지 않는 곁가지 커밋을 만든다.
+// 기록 본문의 {RED}, {GREEN}, {SIDE}는 각 커밋 SHA로 바꿔 쓴다.
+const git = (dir, ...a) => spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...a], { cwd: dir, encoding: "utf8" }).stdout.trim();
 const repo = (files) => {
   const dir = mkdtempSync(join(tmpdir(), "check-records-"));
   dirs.push(dir);
-  write(dir, files);
+  git(dir, "init", "-q");
+  git(dir, "commit", "-q", "--allow-empty", "-m", "red");
+  const red = git(dir, "rev-parse", "--short", "HEAD");
+  git(dir, "switch", "-q", "-c", "side");
+  git(dir, "commit", "-q", "--allow-empty", "-m", "side");
+  const side = git(dir, "rev-parse", "--short", "HEAD");
+  git(dir, "switch", "-q", "-");
+  git(dir, "commit", "-q", "--allow-empty", "-m", "green");
+  const green = git(dir, "rev-parse", "--short", "HEAD");
+  const fill = (body) => body.replaceAll("{RED}", red).replaceAll("{GREEN}", green).replaceAll("{SIDE}", side);
+  write(dir, Object.fromEntries(Object.entries(files).map(([k, v]) => [k, fill(v)])));
   return dir;
 };
 const run = (dir) => {
@@ -39,7 +52,7 @@ const feature = (slug, integration, extra = {}) => ({
 const reviewFile = {
   "_workspace/reviews/a-1234567/REVIEW_REPORT.md": "# 리뷰\n\n리뷰어: static-analyzer, design-reviewer, security-auditor, code-reviewer\n",
   "_workspace/features/a/BOUNDARY_REVIEW.md":
-    "# 경계 검증\n\n## TDD 기록\n\n| 요구사항 ID | 테스트 | 레드 리비전·실패 요약 | 그린 리비전 |\n|---|---|---|---|\n| `a-001` | `ATest` | `8bfd5bd` 단언 실패 | `4953595` |\n",
+    "# 경계 검증\n\n## TDD 기록\n\n| 요구사항 ID | 테스트 | 레드 리비전·실패 요약 | 그린 리비전 |\n|---|---|---|---|\n| `a-001` | `ATest` | `{RED}` 단언 실패 | `{GREEN}` |\n",
 };
 
 test("리뷰 보고서 링크와 커버리지 절이 있으면 통과한다", () => {
@@ -107,8 +120,8 @@ test("리뷰어 네 명이 모두 있고 TDD 기록이 커밋 리비전이면 �
     repo(
       integrated({
         "_workspace/features/a/BOUNDARY_REVIEW.md": tdd([
-          ["`a-001`", "`ATest`", "`8bfd5bd`(+V21, 코드 변경 전). 단언 실패", "`4953595`"],
-          ["`a-002`", "`BTest`", "회귀 방지: 설계상 코드 변경이 없어 구현 전부터 통과. 임시 변이로 실패 확인", "`4953595`"],
+          ["`a-001`", "`ATest`", "`{RED}`(+V21, 코드 변경 전). 단언 실패", "`{GREEN}`"],
+          ["`a-002`", "`BTest`", "회귀 방지: 설계상 코드 변경이 없어 구현 전부터 통과. 임시 변이로 실패 확인", "`{GREEN}`"],
         ]),
       }),
     ),
@@ -139,13 +152,40 @@ test("TDD 기록의 레드·그린이 커밋이 아니면 실패한다", () => {
     ),
   );
   assert.equal(r.code, 1);
-  assert.match(r.out, /a: TDD 기록 `a-001` 레드가 커밋 리비전이 아님/);
-  assert.match(r.out, /a: TDD 기록 `a-001` 그린이 커밋 리비전이 아님/);
-  assert.match(r.out, /a: TDD 기록 `a-002` 레드가 커밋 리비전이 아님/);
+  assert.match(r.out, /a: TDD 기록 `a-001` 레드 리비전이 커밋이 아님/);
+  assert.match(r.out, /a: TDD 기록 `a-001` 그린 리비전이 커밋이 아님/);
+  assert.match(r.out, /a: TDD 기록 `a-002` 레드 리비전이 커밋이 아님/);
 });
 
 test("경계 검증 기록에 TDD 기록 표가 없으면 실패한다", () => {
   const r = run(repo(integrated({ "_workspace/features/a/BOUNDARY_REVIEW.md": "# 경계 검증\n\n## 판정 기록\n" })));
   assert.equal(r.code, 1);
   assert.match(r.out, /a: `BOUNDARY_REVIEW.md`에 `## TDD 기록` 표가 없음/);
+});
+
+test("TDD 기록의 리비전이 저장소에 없거나 HEAD 기록 밖의 커밋이면 실패한다", () => {
+  const r = run(
+    repo(
+      integrated({
+        "_workspace/features/a/BOUNDARY_REVIEW.md": tdd([
+          ["`a-001`", "`ATest`", "`abcdef1` 단언 실패", "`{GREEN}`"],
+          ["`a-002`", "`BTest`", "`{SIDE}` 단언 실패", "`{GREEN}`"],
+        ]),
+      }),
+    ),
+  );
+  assert.equal(r.code, 1);
+  assert.match(r.out, /a: TDD 기록 `a-001` 레드 리비전이 저장소에 없음: abcdef1/);
+  assert.match(r.out, /a: TDD 기록 `a-002` 레드 커밋이 HEAD 기록에 없음: [0-9a-f]{7}/);
+  assert.doesNotMatch(r.out, /그린/);
+});
+
+test("TDD 기록에 함께 적은 blob·트리 해시는 리비전으로 보지 않는다", () => {
+  const dir = repo(integrated({}));
+  const blob = spawnSync("git", ["hash-object", "-w", "--stdin"], { cwd: dir, input: "x", encoding: "utf8" }).stdout.trim();
+  write(dir, {
+    "_workspace/features/a/BOUNDARY_REVIEW.md": tdd([["`a-001`", "`ATest`", `\`${git(dir, "rev-parse", "HEAD~1")}\` 단언 실패`, `\`${git(dir, "rev-parse", "HEAD")}\`, 테스트 blob \`${blob}\` 일치`]]),
+  });
+  const r = run(dir);
+  assert.equal(r.code, 0, r.out);
 });
