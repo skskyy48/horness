@@ -4,13 +4,13 @@ Codex와 Claude Code에서 여러 AI 에이전트가 역할을 나눠 풀스택 
 
 > **English summary**
 >
-> Magu is a multi-agent harness for building full-stack web features with Codex and Claude Code. A feature goes through requirements, API/UI/DB design approval, mock-first implementation, contract boundary checks, code review, and integration tests. Each step is owned by one of 13 roles, and no role approves its own output. Requirements trace from a PRD acceptance criterion to a tagged test and a final verdict, and every test must fail before the code that makes it pass is written. Both runtimes are generated from the same agent sources in `.agents/`. The stack baseline is Next.js and Spring Boot. Documentation is in Korean.
+> Magu is a multi-agent harness for building full-stack web features with Codex and Claude Code. A feature goes through requirements, API/UI/DB design approval, mock-first implementation, contract boundary checks, code review, and integration tests. Each step is owned by one of 13 roles, and no role approves its own output. Requirements trace from a PRD acceptance criterion to a tagged test and a final verdict, and every test must fail before the code that makes it pass is written, with the failing and passing states kept as separate commits. Diffs are scanned for weakened tests (deleted, skipped, or fewer assertions) and flagged for review. Both runtimes are generated from the same agent sources in `.agents/`. The stack baseline is Next.js and Spring Boot. Documentation is in Korean.
 
 ## 특징
 
 - **만드는 역할과 확인하는 역할을 나눕니다.** 설계는 `feature-pm`이 승인하고, 구현은 `boundary-verifier`가 계약 기준으로, `code-review`의 리뷰어들이 코드 품질 기준으로 확인합니다. 자기가 만든 결과를 자기가 승인하지 않습니다.
 - **API 계약을 가운데 둡니다.** 프런트엔드와 백엔드가 같은 OpenAPI 계약을 보고, 프런트엔드는 계약으로 만든 MSW 목으로 먼저 진행합니다.
-- **명세부터 정하고(SDD), 테스트가 먼저 실패해야 구현합니다(TDD).** PRD 수용 기준 → 요구사항 → 테스트 태그 → 통합 판정이 ID로 이어지고, 레드와 그린 리비전을 함께 기록합니다.
+- **명세부터 정하고(SDD), 테스트가 먼저 실패해야 구현합니다(TDD).** PRD 수용 기준 → 요구사항 → 테스트 태그 → 통합 판정이 ID로 이어지고, 레드와 그린을 각각 커밋으로 남깁니다.
 - **반복에 한도가 있고, 사람이 확인할 지점이 정해져 있습니다.** 한도에 닿으면 에이전트가 붙잡고 있지 않고 사람에게 결정을 넘깁니다.
 - **Codex와 Claude Code가 같은 원본을 씁니다.** `.agents/`의 역할 원본에서 두 런타임의 정의를 생성합니다.
 - **하네스를 고친 효과를 eval로 잽니다.** 머지된 기능을 과제로 삼아 같은 요청을 다시 돌리고 채점합니다.
@@ -93,11 +93,11 @@ Codex와 Claude Code에서 여러 AI 에이전트가 역할을 나눠 풀스택 
 | 3. 경계 검증 | 전체 결과를 보고 통과, 수정, 재설계 중 하나로 판정합니다    | `boundary-verifier`                                  |
 | 4. 통합      | 코드 리뷰를 거친 뒤 테스트를 돌려 요구사항별로 판정하고 기록합니다 | `code-review`, `test-suite`, `feature-pm` |
 
-PM은 진행 상태와 막힌 일만 받고, 기술적인 이야기는 당사자끼리 직접 나눕니다. 모든 대화가 PM을 거치면 PM에서 일이 막히고 맥락도 흐려지기 때문입니다.
+PM은 진행 상태와 막힌 일만 받고, 기술적인 이야기는 당사자끼리 직접 나눕니다. 모든 대화가 PM을 거치면 PM에서 일이 막히고 맥락도 흐려지기 때문입니다. 런타임 사정으로 리더가 PM 대신 역할을 띄울 때도 리더는 메시지를 중계하지 않습니다. 동료 ID를 담은 `assignment`를 보내 역할끼리 직접 주고받게 하고, 구현 단계에서는 경계 검증 역할을 구현 역할과 함께 띄웁니다.
 
 ### code-review
 
-구현, 설계, 보안, 정적 분석을 맡은 리뷰어 넷이 동시에 코드를 봅니다. 그다음 서로의 발견을 교차로 확인해 근거가 있는 것만 남깁니다. 수정안은 `refactorer`가 diff로 제안하고, 리뷰어들이 그 수정안을 다시 판정합니다. 리뷰어는 코드를 읽기만 하고 직접 고치거나 커밋하지 않습니다.
+구현, 설계, 보안, 정적 분석을 맡은 리뷰어 넷이 동시에 코드를 봅니다. 그다음 서로의 발견을 교차로 확인해 근거가 있는 것만 남깁니다. 수정안은 `refactorer`가 diff로 제안하고, 리뷰어들이 그 수정안을 다시 판정합니다. 리뷰어는 코드를 읽기만 하고 직접 고치거나 커밋하지 않습니다. 변경이 작아도 리뷰어 수를 줄이지 않고, 돌리지 못한 리뷰어가 있으면 최종 판정을 `검토 미완료`로 둡니다. 보고서 머리의 `리뷰어:` 줄에 실행한 역할을 적습니다.
 
 `fullstack-feature`도 통합 단계에서 테스트 전에 이 스킬을 부릅니다. `수정 필요` 판정이 나오면 수정안 대신 담당 구현자에게 `FIX`로 돌려보내고, `수정 권장`은 막지 않고 후속 과제로 남깁니다. 요구사항에 없는 상황을 새로 처리하라는 발견은 심각도와 관계없이 후속 과제로 돌리고, 요구사항보다 큰 구현은 단순화 발견으로 올립니다.
 
@@ -157,6 +157,8 @@ PRD (FR·AC)  →  requirements.json  →  승인된 설계 (API·UI·DB)  →  
 ### 레드를 근거로 남깁니다
 
 구현자는 테스트를 먼저 쓰고, 구현을 바꾸기 전에 실행해 **기대한 동작이 없어서** 실패하는지 확인합니다. 설정이나 import 문제로 난 실패는 레드로 인정하지 않습니다. 실패한 근거와 같은 테스트가 통과한 근거를 경계 검증 역할에게 보내면, 검증 역할이 두 근거가 같은 테스트를 가리키는지 확인합니다. 둘 중 하나라도 없으면 `FIX`입니다. 테스트를 구현에 맞춰 나중에 끼워 맞추는 일을 막기 위해서입니다.
+
+레드와 그린은 각각 커밋하고 그 SHA를 근거로 보냅니다. 작업 트리나 `<SHA> + 변경`처럼 커밋하지 않은 리비전은 인정하지 않습니다. 두 커밋이 있어야 검증 역할이 그 사이에 테스트가 약해졌는지 `check-test-gates.mjs`로 확인할 수 있습니다. 구현자 둘이 같은 작업 트리를 쓰므로 자기가 바꾼 경로만 지정해 커밋합니다. 바꾸지 않는 동작을 지키는 회귀 테스트는 처음부터 통과하므로 레드 칸에 `회귀 방지`라고 적습니다.
 
 에이전트는 시간에 쫓기면 "간단해서 테스트가 필요 없다", "화면으로 확인했다" 같은 이유로 레드를 건너뛰려 합니다. 그래서 [테스트 기준의 레드와 그린](docs/TESTING.md#8-레드와-그린)에 레드로 인정하는 실패, 다른 결과로도 통과하는 나쁜 단언과 좋은 단언의 예, 건너뛰고 싶을 때 떠오르는 이유 8개와 반박, 멈춰야 할 신호를 적었습니다. 구현 역할은 이 절을 따릅니다.
 
@@ -220,7 +222,7 @@ PRD의 수용 기준 (AC-001-01)
 - **수정 범위** — 설계의 `## 수정 대상` 표와 실제 diff를 대조합니다(`check-scope.mjs`). CI가 아니라 하네스의 설계 승인과 통합 단계에서 실행합니다.
 - **바뀐 줄 커버리지** — 커버리지 리포트에서 PR이 바꾼 실행 줄만 골라 표로 보여 줍니다(`diff-coverage.mjs`). 막지 않고 표시만 합니다.
 - **테스트 약화** — 테스트를 지우거나 건너뛰거나 단언을 줄이거나 린트·타입·커버리지 검사를 억제·완화한 변경을 diff에서 표시합니다(`check-test-gates.mjs`). 막지 않고 CI의 PR 실행 요약과 코드 리뷰에 넘기며, 리뷰어가 표시마다 정당한지 판단합니다. 레드와 그린 사이에 테스트를 약하게 바꿔 통과시켰으면 경계 검증 역할이 `FIX`로 판정합니다.
-- **기능 기록** — 통합까지 끝난 기능의 보고서에 코드 리뷰 보고서 링크와 수정 범위·커버리지 절이 있는지 확인합니다(`check-records.mjs`). 에이전트가 코드 리뷰를 자기 검토로 대신하거나 커버리지 기록을 빼먹는 일이 있어서 넣었습니다.
+- **기능 기록** — 통합까지 끝난 기능의 보고서에 코드 리뷰 보고서 링크와 수정 범위·커버리지 절이 있는지 확인합니다(`check-records.mjs`). 에이전트가 코드 리뷰를 자기 검토로 대신하거나 커버리지 기록을 빼먹는 일이 있어서 넣었습니다. 리뷰 보고서에 리뷰어 넷이 모두 적혔는지(아니면 `검토 미완료`인지), `BOUNDARY_REVIEW.md`의 TDD 표에서 레드와 그린이 커밋인지도 확인합니다.
 - **마무리 훅** — 에이전트가 `git diff --check`로 작업을 마무리하면 역할 동기화, 요구사항 추적, 문서 경로, 기능 기록 검사와 타입·린트 결과를 에이전트에게 바로 보여 줍니다.
 
 훅은 Codex와 Claude Code가 같은 스크립트를 호출합니다. 다만 훅은 결과를 알려 줄 뿐 작업을 막지는 않습니다. 실패를 보고 고치는 일은 에이전트의 몫이고, 실제로 막는 관문은 CI입니다. 저장소에서 CI를 필수 검사로 지정해야 실패한 변경이 병합되지 않습니다.
@@ -243,6 +245,19 @@ CI 통과가 보장하는 범위는 이렇습니다. 이 저장소에는 템플�
 - **경계 검증** — 실제 결함이 하나 나왔습니다. 프런트엔드가 `201`, `202` 응답이나 `text/plain`으로 온 응답까지 정상으로 처리하고 있었습니다. 구현자에게 수정이 돌아갔고, 실패하는 테스트 3개를 먼저 쓴 뒤 고쳐서 두 번째 검증에서 통과했습니다. 코드와 테스트, 수정 전후 실행 결과는 [`FIX_CASE.md`](examples/game-detail/FIX_CASE.md)에 모았습니다.
 - **통합** — 요구사항 6개가 모두 통과했습니다. 다만 그 부가 기능을 뺐기 때문에 PRD 기준으로는 "일부 확인"으로 따로 표시하고, 남은 검증 범위를 적어 두었습니다.
 
+## Claude Code로 돌려 본 결과
+
+v0.6에서 Claude Code로도 같은 구조로 돌 수 있게 만든 뒤, 실제 프로젝트에서 `fullstack-feature`로 기능 두 개를 끝까지 만들어 봤습니다. 두 기능 모두 통합까지 마쳤고, 리더 세션의 컨텍스트가 두 번 압축된 뒤에도 진행이 끊기지 않았습니다. 다만 리더가 절차를 줄이는 일이 있었습니다.
+
+| 실행에서 생긴 일 | 영향 | v0.8에서 바꾼 것 |
+|---|---|---|
+| 설계 역할들이 서로 보낸 메시지가 0건이고, 리더가 내용을 대신 전달했습니다. | 협의가 리더의 요약을 거치며 맥락이 줄었습니다. | 리더는 중계하지 않고 동료 ID를 담은 `assignment`만 보냅니다. |
+| 경계 검증 역할을 구현이 끝난 뒤에 띄웠고, 구현자와 검증자 사이 메시지도 0건이었습니다. | 엔드포인트별 인계가 없었습니다. 동시성 결함 하나는 CI에서야 잡혔습니다. | 구현 단계에서 검증 역할을 구현 역할과 동시에 띄웁니다. |
+| 코드 리뷰를 리뷰어 한 명으로 끝냈습니다. | 설계·보안·정적 분석 관점이 빠졌습니다. | 리뷰어 넷을 모두 돌리고, 아니면 `검토 미완료`로 둡니다. 기능 기록 검사가 확인합니다. |
+| TDD 표의 레드와 그린이 모두 "기준 커밋 + 작업 트리"였습니다. | 레드와 그린 사이에 테스트가 약해졌는지 검사할 수 없었습니다. | 레드와 그린을 커밋으로 남기고, 기능 기록 검사가 커밋인지 확인합니다. |
+
+이 변경이 실제로 리더의 생략을 줄이는지는 다음 실행에서 확인해야 합니다.
+
 ## Eval
 
 하네스 규칙을 고친 뒤 나아졌는지를 매번 손으로 돌려 보고 판단하기는 어렵습니다. 그래서 [eval](.agents/evals/README.md)을 만들었습니다. 머지된 기능의 직전 커밋을 git 기록 없이 꺼내고, 평가할 하네스를 덮어쓴 뒤 같은 요청을 Codex로 설계 승인까지 돌립니다. 결과는 요구사항 수, 근거 없는 요구사항, 설계 상태로 채점하고, 과제마다 3회 돌려 모두 통과해야 통과로 봅니다.
@@ -259,8 +274,9 @@ CI 통과가 보장하는 범위는 이렇습니다. 이 저장소에는 템플�
 
 | 버전 | 바꾼 것 | 결과 |
 |---|---|---|
+| v0.8 | Claude Code 실행 가드: 리더 중계 금지, 검증 역할 동시 생성, 리뷰어 넷 필수, 레드·그린 커밋과 기능 기록 검사 | Claude Code 실제 실행 2회에서 나온 생략 4가지를 규칙과 검사로 막음. 효과는 다음 실행에서 확인 |
 | v0.7 | 테스트 약화 검사, 레드 인정 기준과 TDD 핑계 반박표 | 머지 PR 8개 중 요구사항 태그가 붙은 테스트 삭제 2건 표시. 반박표 효과는 아직 재지 못함 |
-| v0.6 | Claude Code에서 `fullstack-feature`·`code-review`를 Codex와 같은 구조로 실행, 역할별 Claude 모델 지정 | 아직 재지 못함 |
+| v0.6 | Claude Code에서 `fullstack-feature`·`code-review`를 Codex와 같은 구조로 실행, 역할별 Claude 모델 지정 | 실제 기능 2개를 통합까지 완료. 리더의 절차 생략이 드러나 v0.8로 이어짐 |
 | v0.5 | 기능 기록 검사, 단일 영역 변경 스킬, 경계 검증 역할 eval, 머지 뒤 수정 커밋 규칙 | 역할 eval이 결함 3/3 검출, 고친 판에서 놓친 결함 2개 발견 |
 | v0.4 | 수정 대상 표와 범위 검사, 테스트 기준, 바뀐 줄 커버리지, eval | 범위가 부풀기 쉬운 요청에서 요구사항 수가 3개로 고정(통과 1/3 → 3/3) |
 | v0.3 | 그린 뒤 점검, 코드 리뷰 단계, 요구사항 근거와 범위 기본값 | 같은 요청의 변경 973줄 → 608줄, 36분 → 19분 |
@@ -271,6 +287,8 @@ CI 통과가 보장하는 범위는 이렇습니다. 이 저장소에는 템플�
 
 - 마무리 훅은 타입·린트 결과를 에이전트에게 전달할 뿐 막지는 않습니다. 병합을 차단하려면 필요한 검사를 프로젝트 CI에 추가하고 필수 검사로 지정해야 합니다. 폴더 간 의존 방향이나 색 대비 같은 규칙은 아직 린터로 강제하지 않고, 역할의 자체 점검과 리뷰에 맡깁니다.
 - 기능 eval은 설계 승인까지, 역할 eval은 경계 검증 역할 하나만 봅니다. 구현 역할과 코드 리뷰 역할로 넓히고, 보지 않은 과제를 늘려 테스트 기준과 수정 범위 검사의 효과를 재는 것이 다음 과제입니다.
+- Claude Code에서 리더가 절차를 줄이는 일은 문서 규칙과 사후 기록 검사로만 막습니다. 역할을 띄우는 순서나 메시지 경로를 실행 중에 강제하지는 못합니다.
+- 테스트 약화 검사는 정규식으로 diff를 보기 때문에, 이름을 바꾼 테스트를 삭제로 표시하는 식의 오탐이 있습니다. 그래서 막지 않고 표시만 합니다.
 - 토큰 사용량을 줄이면서 결과 품질을 유지하는 방향으로 다듬어야 합니다.
 
 ## 라이선스

@@ -4,6 +4,26 @@
 
 ## [Unreleased]
 
+## [0.8] - 2026-12-05
+
+### Changed
+
+- Claude Code 실행에서 리더가 절차를 줄이지 못하게 함
+  - 실제 프로젝트에서 Claude Code로 기능 두 개를 `fullstack-feature`로 끝까지 만들었습니다. 두 기능 모두 통합까지 마쳤지만, 리더가 PM 대신 역할을 띄우면서 절차를 줄였습니다. 설계 역할끼리 보낸 메시지가 0건이고 리더가 내용을 중계했습니다. 경계 검증 역할은 구현이 끝난 뒤에 띄웠고, 코드 리뷰는 리뷰어 한 명으로 끝냈습니다. 경계 인계가 없던 기능에서는 동시성 결함 하나가 CI에서야 잡혔습니다.
+  - 리더가 대신 띄워도 메시지를 중계하지 않고 동료 ID를 담은 `assignment`를 보내도록 했습니다. 구현 단계에서는 `boundary-verifier`를 구현 역할과 동시에 띄웁니다. `code-review`는 변경이 작아도 리뷰어 넷을 모두 돌리고, 돌리지 못한 역할이 있으면 최종 판정을 `검토 미완료`로 두며, 보고서 머리에 `리뷰어:` 줄을 적습니다. `RUNTIME.md`의 Claude Code 제약에 같은 내용을 적었습니다.
+  - 아직 재지 못했습니다. 다음 Claude Code 실행에서 확인합니다.
+- 레드와 그린을 커밋으로 남김
+  - 두 번째 기능의 TDD 표에서 레드와 그린이 모두 "기준 커밋 + 작업 트리"였습니다. 구현자가 중간에 커밋하지 않고 끝에 한꺼번에 커밋했기 때문입니다. 그래서 v0.7에서 넣은 "레드와 그린 사이 테스트 약화 검사"를 돌릴 수 없었습니다.
+  - 구현 역할은 실패하는 테스트를 커밋해 그 SHA로 `red_evidence`를, 통과한 구현을 커밋해 그 SHA로 `green_evidence`를 보냅니다. 같은 작업 트리를 쓰는 구현자가 서로의 변경을 섞지 않도록 `git add <경로>` 후 `git commit -m "..." -- <경로>`로 자기 경로만 커밋합니다. `boundary-verifier`는 커밋이 아닌 리비전을 `FIX`로 판정합니다. 바꾸지 않는 동작의 회귀 테스트는 레드 칸에 `회귀 방지`로 적습니다.
+  - 아직 재지 못했습니다.
+
+### Added
+
+- 기능 기록 검사의 `reviewers`, `tdd` 항목(`check-records.mjs`)
+  - 위 두 규칙이 지켜졌는지 사후에 확인할 방법이 없었습니다.
+  - `reviewers`는 통합 보고서가 링크한 리뷰 보고서에 리뷰어 넷이 모두 있는지(아니면 `검토 미완료`인지) 확인합니다. `tdd`는 `BOUNDARY_REVIEW.md`의 `## TDD 기록` 표에서 행마다 레드와 그린이 커밋 SHA를 가리키는지 확인합니다. 이 검사 이전의 기능은 `records-baseline.json`에 적어 경고로만 알립니다.
+  - 실제 프로젝트에 돌려 보니 이전 기능 12개가 새 항목에 걸려 기준 파일에 넣었습니다.
+
 ## [0.7] - 2026-12-03
 
 ### Added
@@ -136,7 +156,8 @@
 - 실제 프로젝트에서 쓰던 하네스를 템플릿으로 분리
   - 역할 13개, 스킬 3개(`fullstack-feature`, `code-review`, `agent-creator`), 공통 프로토콜, 역할 동기화·요구사항 추적 스크립트, 상세 조회 기능을 진행한 [실제 기록](examples/game-detail/)이 들어 있습니다.
 
-[Unreleased]: https://github.com/skskyy48/magu/compare/v0.7...HEAD
+[Unreleased]: https://github.com/skskyy48/magu/compare/v0.8...HEAD
+[0.8]: https://github.com/skskyy48/magu/compare/v0.7...v0.8
 [0.7]: https://github.com/skskyy48/magu/compare/v0.6...v0.7
 [0.6]: https://github.com/skskyy48/magu/compare/v0.5...v0.6
 [0.5]: https://github.com/skskyy48/magu/compare/v0.4...v0.5

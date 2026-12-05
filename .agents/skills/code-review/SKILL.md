@@ -23,7 +23,7 @@ description: >-
 
 ## Phase 2. 병렬 검토
 
-대기열에 `static-analyzer`, `design-reviewer`, `security-auditor`, `code-reviewer`를 넣는다. 역할 이름의 하이픈을 밑줄로 바꿔 `task_id`로 쓴다. `AgentTool`은 런타임의 역할 생성 도구다. 각 역할은 첫 호출에서 바로 검토를 시작한다.
+대기열에 `static-analyzer`, `design-reviewer`, `security-auditor`, `code-reviewer`를 넣는다. 변경이 작거나 시간이 없어도 리뷰어를 줄이지 않는다. 실행하지 못한 역할이 있으면 사유를 남기고 최종 판정을 `검토 미완료`로 둔다. 역할 이름의 하이픈을 밑줄로 바꿔 `task_id`로 쓴다. `AgentTool`은 런타임의 역할 생성 도구다. 각 역할은 첫 호출에서 바로 검토를 시작한다.
 
 ```js
 // 대기열에서 선택한 역할 하나의 호출
@@ -58,6 +58,6 @@ await AgentTool({
 ## Phase 5. 통합과 종료
 
 1. 리더는 발견이 없거나 검토가 부분 완료된 경우에도 저장소 루트의 `_workspace/reviews/<review_id>/REVIEW_REPORT.md`에 통합 보고서를 작성한다. 상위 경로를 한 칸씩 확인해 실제 디렉터리가 저장소 안에 있는 경우에만 다음 디렉터리를 생성한다. 심볼릭 링크가 있거나 경로를 확인할 수 없으면 저장을 중단한다. 보고서는 새 파일로 생성하고 기존 파일을 덮어쓰지 않는다.
-2. 보고서에 리뷰 범위, 기준 SHA 또는 로컬 지문, [최종 판정](../../PROTOCOL.md#판정), 확정·미확정 발견의 `finding_id`와 근거, 검사 결과와 공백을 기록한다. 테스트 약화 검사의 표시마다 `code-reviewer`의 판단(정당한 변경과 그 근거, 또는 발견 ID)을 남긴다. 확정 발견에는 심각도·파일·행·영향을 적고, 중복을 합칠 때는 기존 ID를 남긴다. 수정안을 제안했다면 수정안과 재검토 판정을 `patch_id`·`revision`·관련 `finding_id`로 연결한다. PR head나 로컬 지문이 바뀌었으면 보고서에 표시한다.
+2. 보고서 머리에 `리뷰어:` 줄로 실행한 역할 ID(`static-analyzer`, `design-reviewer`, `security-auditor`, `code-reviewer`)를 적는다. 보고서에 리뷰 범위, 기준 SHA 또는 로컬 지문, [최종 판정](../../PROTOCOL.md#판정), 확정·미확정 발견의 `finding_id`와 근거, 검사 결과와 공백을 기록한다. 테스트 약화 검사의 표시마다 `code-reviewer`의 판단(정당한 변경과 그 근거, 또는 발견 ID)을 남긴다. 확정 발견에는 심각도·파일·행·영향을 적고, 중복을 합칠 때는 기존 ID를 남긴다. 수정안을 제안했다면 수정안과 재검토 판정을 `patch_id`·`revision`·관련 `finding_id`로 연결한다. PR head나 로컬 지문이 바뀌었으면 보고서에 표시한다.
 3. 최종 응답에 주요 결과와 작성한 보고서 링크를 남긴다. 저장에 실패하면 사유를 함께 알린다. 승인된 PR 게시에는 열린 상태와 같은 head를 확인한다.
 4. 결과를 모은 뒤 `close_agent`로 닫거나 실행 중인 턴을 중단하고 `TeamDelete("code-review")`로 팀 목록을 비운다.

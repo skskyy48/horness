@@ -32,8 +32,8 @@
 | `design_ready` | 설계 역할 → `feature-pm` | 산출물 작성 완료 | 산출물 경로, 수정 대상(`파일#심볼`, `기존`·`신규`, 신규의 이유), 미해결 쟁점 |
 | `design_review` | `feature-pm` → 설계 역할 | `CHANGES_REQUESTED` | 주석 위치, 통과 조건 |
 | `task_update` | 모든 역할 → `feature-pm` | 시작·완료·차단, 일정에 영향을 주는 변경 | 상태, 근거 |
-| `red_evidence` | 구현 역할 → `boundary-verifier` | 구현 전 테스트 실패 확인 | 요구사항 ID, 테스트 파일·이름, 명령, 실패 출력, 리비전 |
-| `green_evidence` | 구현 역할 → `boundary-verifier` | 같은 테스트 통과 | 통과 출력, 새 `implementation_rev` |
+| `red_evidence` | 구현 역할 → `boundary-verifier` | 구현 전 테스트 실패 확인 | 요구사항 ID, 테스트 파일·이름, 명령, 실패 출력, 실패하는 테스트를 담은 커밋 SHA |
+| `green_evidence` | 구현 역할 → `boundary-verifier` | 같은 테스트 통과 | 통과 출력, 통과한 구현을 담은 커밋 SHA(새 `implementation_rev`) |
 | `mock_ready` | `frontend-impl` → `boundary-verifier` | 엔드포인트의 MSW 목 준비 | `operationId`, 상태·필드·오류·헤더, 핸들러 경로 |
 | `backend_ready` | `backend-impl` → `boundary-verifier` | 엔드포인트 실행 가능 | `operationId`, 실제 응답, 실행 DB |
 | `implementation_sync` | `backend-impl` ↔ `frontend-impl` | 실행 환경 조율이 필요할 때 | 포트, DB, 환경 변수, 실행 명령 |

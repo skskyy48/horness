@@ -36,7 +36,11 @@ const feature = (slug, integration, extra = {}) => ({
   [`_workspace/features/${slug}/INTEGRATION_REPORT.md`]: integration,
   ...extra,
 });
-const reviewFile = { "_workspace/reviews/a-1234567/REVIEW_REPORT.md": "# 리뷰\n" };
+const reviewFile = {
+  "_workspace/reviews/a-1234567/REVIEW_REPORT.md": "# 리뷰\n\n리뷰어: static-analyzer, design-reviewer, security-auditor, code-reviewer\n",
+  "_workspace/features/a/BOUNDARY_REVIEW.md":
+    "# 경계 검증\n\n## TDD 기록\n\n| 요구사항 ID | 테스트 | 레드 리비전·실패 요약 | 그린 리비전 |\n|---|---|---|---|\n| `a-001` | `ATest` | `8bfd5bd` 단언 실패 | `4953595` |\n",
+};
 
 test("리뷰 보고서 링크와 커버리지 절이 있으면 통과한다", () => {
   const dir = repo(feature("a", `# 통합\n\n${reviewLink}\n${coverage}`, reviewFile));
@@ -86,4 +90,62 @@ test("기준 파일에 적힌 항목만 예외로 두고 경고로 알린다", (
   assert.match(r.out, /경고: a: 기준 파일 예외 \(coverage\)/);
   assert.match(r.out, /a: 코드 리뷰 보고서 링크가 없음/);
   assert.doesNotMatch(r.out, /실패: a: `## 수정 범위와 커버리지`/);
+});
+
+const fullReview = {
+  "_workspace/reviews/a-1234567/REVIEW_REPORT.md":
+    "# 리뷰\n\n- 리뷰어: static-analyzer, design-reviewer, security-auditor, code-reviewer (병렬 검토 후 교차 검증)\n",
+};
+const tdd = (rows) =>
+  `# 경계 검증\n\n## TDD 기록\n\n| 요구사항 ID | 테스트 | 레드 리비전·실패 요약 | 그린 리비전 |\n| --- | --- | --- | --- |\n${rows
+    .map((r) => `| ${r.join(" | ")} |`)
+    .join("\n")}\n\n## 범위 밖 변경\n`;
+const integrated = (extra) => feature("a", `# 통합\n\n${reviewLink}\n${coverage}`, { ...fullReview, ...extra });
+
+test("리뷰어 네 명이 모두 있고 TDD 기록이 커밋 리비전이면 통과한다", () => {
+  const r = run(
+    repo(
+      integrated({
+        "_workspace/features/a/BOUNDARY_REVIEW.md": tdd([
+          ["`a-001`", "`ATest`", "`8bfd5bd`(+V21, 코드 변경 전). 단언 실패", "`4953595`"],
+          ["`a-002`", "`BTest`", "회귀 방지: 설계상 코드 변경이 없어 구현 전부터 통과. 임시 변이로 실패 확인", "`4953595`"],
+        ]),
+      }),
+    ),
+  );
+  assert.equal(r.code, 0, r.out);
+});
+
+test("리뷰 보고서에 빠진 리뷰어가 있으면 실패하고, 검토 미완료로 판정했으면 통과한다", () => {
+  const single = { "_workspace/reviews/a-1234567/REVIEW_REPORT.md": "# 코드 리뷰 (code-reviewer 단독)\n\n## 최종 판정: 수정 권장\n" };
+  let r = run(repo(feature("a", `# 통합\n\n${reviewLink}\n${coverage}`, { ...reviewFile, ...single })));
+  assert.equal(r.code, 1);
+  assert.match(r.out, /a: 리뷰 보고서에 빠진 리뷰어: static-analyzer, design-reviewer, security-auditor/);
+
+  const partial = { "_workspace/reviews/a-1234567/REVIEW_REPORT.md": "# 코드 리뷰 (code-reviewer 단독)\n\n## 최종 판정: 검토 미완료\n" };
+  r = run(repo(feature("a", `# 통합\n\n${reviewLink}\n${coverage}`, { ...reviewFile, ...partial })));
+  assert.equal(r.code, 0, r.out);
+});
+
+test("TDD 기록의 레드·그린이 커밋이 아니면 실패한다", () => {
+  const r = run(
+    repo(
+      integrated({
+        "_workspace/features/a/BOUNDARY_REVIEW.md": tdd([
+          ["`a-001`", "`ATest`", "`0031af0` + 테스트(V22 없음). 단언 실패", "`0031af0` + 작업 트리, 통과"],
+          ["`a-002`", "`BTest`", "4/4 실패", "통과"],
+        ]),
+      }),
+    ),
+  );
+  assert.equal(r.code, 1);
+  assert.match(r.out, /a: TDD 기록 `a-001` 레드가 커밋 리비전이 아님/);
+  assert.match(r.out, /a: TDD 기록 `a-001` 그린이 커밋 리비전이 아님/);
+  assert.match(r.out, /a: TDD 기록 `a-002` 레드가 커밋 리비전이 아님/);
+});
+
+test("경계 검증 기록에 TDD 기록 표가 없으면 실패한다", () => {
+  const r = run(repo(integrated({ "_workspace/features/a/BOUNDARY_REVIEW.md": "# 경계 검증\n\n## 판정 기록\n" })));
+  assert.equal(r.code, 1);
+  assert.match(r.out, /a: `BOUNDARY_REVIEW.md`에 `## TDD 기록` 표가 없음/);
 });

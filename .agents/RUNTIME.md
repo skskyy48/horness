@@ -29,6 +29,7 @@
 ## Claude Code 제약
 
 - 서브에이전트도 `Agent`로 하위 역할을 만들 수 있다. 깊이는 기본 3단계(`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`)다. `fullstack-feature`는 리더 → `feature-pm` → 역할, `code-review`는 리더 → 역할이라 한도 안이다.
+- 리더가 PM 대신 역할을 띄워도 Codex와 같은 구조를 지킨다. 팀원에게 동료 ID를 담은 `assignment`를 보내 역할끼리 직접 협의하게 하고, `fullstack-feature` Phase 2에서는 구현자와 `boundary-verifier`를 동시에 띄우며, `code-review`는 네 리뷰어를 모두 돌린다. 실제 실행에서 리더가 메시지를 중계하고, 검증자를 구현 뒤에 띄우고, 리뷰어를 한 명으로 줄인 적이 있다.
 - 동료에게 보내는 `SendMessage`는 실행 중인 역할에는 다음 도구 호출 때 전달되고, 끝난 역할은 기록에서 이어서 깨운다. 그래서 Codex처럼 역할끼리 직접 주고받는다.
 - `SendMessage`, `ListAgents`가 지연 로딩이면 `ToolSearch`로 불러온 뒤 쓴다. `tools`를 제한한 역할에도 `SendMessage`와 `ToolSearch`를 넣는다.
 - 역할이 세션에 등록되지 않았으면 `general-purpose`에 해당 생성 파일(`.claude/agents/<name>.md`)을 읽고 따르게 한다.

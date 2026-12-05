@@ -3,7 +3,12 @@
 // 대상: `DESIGN_REVIEW.md`에 `## 수정 대상` 표가 있고 `INTEGRATION_REPORT.md`가 있는 기능.
 //   review   — 통합 보고서가 `_workspace/reviews/<review_id>/REVIEW_REPORT.md`를 링크하고 그 파일이 있다.
 //   coverage — 통합 보고서에 내용이 있는 `## 수정 범위와 커버리지` 절이 있다.
-// 이 검사 이전에 머지된 기능의 누락은 records-baseline.json에 `{ "<slug>": ["review", "coverage"] }`로 적어 경고로만 알린다.
+//   reviewers — 리뷰 보고서에 네 리뷰어(static-analyzer, design-reviewer, security-auditor, code-reviewer)가 모두 있다.
+//               일부만 돌렸으면 최종 판정이 `검토 미완료`여야 한다.
+//   tdd      — `BOUNDARY_REVIEW.md`의 `## TDD 기록` 표에서 행마다 레드와 그린이 커밋 리비전을 가리킨다.
+//               리비전 뒤에 `+`를 붙인 미커밋 변경과 `작업 트리`는 인정하지 않는다. 레드 칸이 `회귀 방지`로 시작하는
+//               행(바꾸지 않는 동작의 회귀 테스트)은 레드 리비전을 요구하지 않는다.
+// 이 검사 이전에 머지된 기능의 누락은 records-baseline.json에 `{ "<slug>": ["review", "coverage", "reviewers", "tdd"] }`처럼 적어 경고로만 알린다.
 // 사용: node .agents/scripts/check-records.mjs [--root <저장소>]
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, normalize } from "node:path";
@@ -15,6 +20,26 @@ const root = i >= 0 ? args[i + 1] : join(dirname(fileURLToPath(import.meta.url))
 const featuresDir = join(root, "_workspace", "features");
 const read = (p) => (existsSync(p) ? readFileSync(p, "utf8") : null);
 const baseline = JSON.parse(read(join(root, ".agents", "scripts", "records-baseline.json")) ?? "{}");
+
+// `## TDD 기록` 아래 첫 표의 데이터 행을 셀 배열로 돌려준다.
+function tddRows(md) {
+  const lines = md.split("\n");
+  const start = lines.findIndex((l) => l.trim() === "## TDD 기록");
+  if (start < 0) return null;
+  const rows = [];
+  for (const line of lines.slice(start + 1)) {
+    if (/^#{1,2} /.test(line)) break;
+    if (!line.trim().startsWith("|")) {
+      if (rows.length) break;
+      continue;
+    }
+    const cells = line.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+    if (!cells.every((c) => /^:?-+:?$/.test(c))) rows.push(cells);
+  }
+  return rows.slice(1);
+}
+// 커밋 SHA가 있고, 그 뒤에 미커밋 변경을 더한 표기(`abc1234` + 테스트)나 작업 트리 표기가 없어야 한다.
+const committed = (cell) => /\b[0-9a-f]{7,40}\b/.test(cell) && !/[0-9a-f]{7,40}`?\s*\+|작업 트리|미커밋|working tree/i.test(cell);
 
 const errors = [];
 const warnings = [];
@@ -35,6 +60,22 @@ for (const slug of existsSync(featuresDir) ? readdirSync(featuresDir).sort() : [
   const links = [...report.matchAll(/\]\(([^)\s]*reviews\/[^)\s]+\/REVIEW_REPORT\.md)\)/g)].map((m) => normalize(join("_workspace", "features", slug, m[1])));
   if (!links.length) problem("review", "코드 리뷰 보고서 링크가 없음. `_workspace/reviews/<review_id>/REVIEW_REPORT.md`를 링크한다");
   for (const link of links) if (!existsSync(join(root, link))) problem("review", `리뷰 보고서가 없음: ${link}`);
+
+  const reviewers = ["static-analyzer", "design-reviewer", "security-auditor", "code-reviewer"];
+  for (const link of links) {
+    const text = read(join(root, link));
+    if (text === null || /검토 미완료/.test(text)) continue;
+    const missing = reviewers.filter((name) => !text.includes(name));
+    if (missing.length) problem("reviewers", `리뷰 보고서에 빠진 리뷰어: ${missing.join(", ")}. 네 리뷰어를 모두 돌리거나 최종 판정을 \`검토 미완료\`로 둔다`);
+  }
+
+  const boundary = read(join(dir, "BOUNDARY_REVIEW.md"));
+  const rows = boundary && tddRows(boundary);
+  if (!rows?.length) problem("tdd", "`BOUNDARY_REVIEW.md`에 `## TDD 기록` 표가 없음");
+  for (const [id, , red = "", green = ""] of rows ?? []) {
+    if (!/^회귀 방지/.test(red) && !committed(red)) problem("tdd", `TDD 기록 ${id} 레드가 커밋 리비전이 아님. 실패하는 테스트를 커밋하고 그 SHA를 적는다`);
+    if (!committed(green)) problem("tdd", `TDD 기록 ${id} 그린이 커밋 리비전이 아님. 통과한 구현을 커밋하고 그 SHA를 적는다`);
+  }
 
   const section = report.match(/^## 수정 범위와 커버리지\s*\n([\s\S]*?)(?=^## |(?![\s\S]))/m);
   if (!section) problem("coverage", "`## 수정 범위와 커버리지` 절이 없음. 수정 대상 검사 결과와 바뀐 줄 커버리지 표를 붙인다");
